@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { BOARD_SIZE } from '../config/boardPreset';
 import { BalanceConfig, DEFAULT_BALANCE_CONFIG } from '../config/balanceConfig';
 import { COLUMN_LABELS, coordKey, coordToAlgebraic } from '../engine/coords';
@@ -76,11 +76,107 @@ export const Board24x24: React.FC<Board24x24Props> = ({
   onSquareClick,
   children,
 }) => {
-  const [cellSize, setCellSize] = useState<number>(30);
+  const [cellSize, setCellSize] = useState<number>(() =>
+    typeof window !== 'undefined' && window.innerWidth <= 900 ? 16 : 30
+  );
+  const cellSizeRef = useRef(cellSize);
+  cellSizeRef.current = cellSize;
+
   const [hoveredCoord, setHoveredCoord] = useState<Coord | null>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const isPanning = useRef(false);
   const panStart = useRef({ x: 0, y: 0, scrollLeft: 0, scrollTop: 0 });
+  const pinchState = useRef<{
+    active: boolean;
+    dist0: number;
+    cellSize0: number;
+    midX0: number;
+    midY0: number;
+    scrollLeft0: number;
+    scrollTop0: number;
+  }>({
+    active: false,
+    dist0: 0,
+    cellSize0: 28,
+    midX0: 0,
+    midY0: 0,
+    scrollLeft0: 0,
+    scrollTop0: 0,
+  });
+
+  useEffect(() => {
+    const vp = viewportRef.current;
+    if (!vp) return;
+
+    const getTouchPair = (touches: TouchList) => {
+      const t1 = touches[0];
+      const t2 = touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
+      const midX = (t1.clientX + t2.clientX) / 2;
+      const midY = (t1.clientY + t2.clientY) / 2;
+      return { dist, midX, midY };
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 2) {
+        const { dist, midX, midY } = getTouchPair(e.touches);
+        pinchState.current = {
+          active: true,
+          dist0: Math.max(1, dist),
+          cellSize0: cellSizeRef.current,
+          midX0: midX,
+          midY0: midY,
+          scrollLeft0: vp.scrollLeft,
+          scrollTop0: vp.scrollTop,
+        };
+      } else {
+        pinchState.current.active = false;
+      }
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (e.touches.length === 2 && pinchState.current.active) {
+        e.preventDefault();
+        const { dist, midX, midY } = getTouchPair(e.touches);
+        const scale = dist / pinchState.current.dist0;
+        const nextSize = Math.max(
+          12,
+          Math.min(48, Math.round(pinchState.current.cellSize0 * scale))
+        );
+        setCellSize(nextSize);
+        vp.scrollLeft = pinchState.current.scrollLeft0 - (midX - pinchState.current.midX0);
+        vp.scrollTop = pinchState.current.scrollTop0 - (midY - pinchState.current.midY0);
+      }
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (e.touches.length < 2) {
+        pinchState.current.active = false;
+      }
+    };
+
+    vp.addEventListener('touchstart', onTouchStart, { passive: true });
+    vp.addEventListener('touchmove', onTouchMove, { passive: false });
+    vp.addEventListener('touchend', onTouchEnd, { passive: true });
+    vp.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    return () => {
+      vp.removeEventListener('touchstart', onTouchStart);
+      vp.removeEventListener('touchmove', onTouchMove);
+      vp.removeEventListener('touchend', onTouchEnd);
+      vp.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, []);
+
+  const handleFitBoard = () => {
+    const vp = viewportRef.current;
+    if (!vp) {
+      setCellSize(28);
+      return;
+    }
+    const fitSize = Math.max(12, Math.min(32, Math.floor((vp.clientWidth - 72) / BOARD_SIZE)));
+    setCellSize(fitSize);
+  };
 
   const pieceMap = useMemo(() => {
     const map = new Map<string, Piece>();
@@ -289,13 +385,13 @@ export const Board24x24: React.FC<Board24x24Props> = ({
         </div>
 
         <div className="row-flex">
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-            Shift+Drag to pan
+          <span className="pan-hint" style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            Shift+Drag / 2-Finger Pinch &amp; Pan
           </span>
           <button
             type="button"
             className="btn btn-sm"
-            onClick={() => setCellSize((s) => Math.max(18, s - 4))}
+            onClick={() => setCellSize((s) => Math.max(12, s - 4))}
             title="Zoom Out"
           >
             −
@@ -314,7 +410,7 @@ export const Board24x24: React.FC<Board24x24Props> = ({
           <button
             type="button"
             className="btn btn-sm"
-            onClick={() => setCellSize(28)}
+            onClick={handleFitBoard}
             title="Fit Board"
           >
             Fit

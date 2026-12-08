@@ -40,6 +40,7 @@ import { PlayerPanel } from './ui/PlayerPanel';
 import { VictoryModal } from './ui/VictoryModal';
 
 type RightTab = 'DEBUG' | 'ANALYZER' | 'LEDGER';
+type MobileTab = 'PLAYER' | RightTab;
 
 export const App: React.FC = () => {
   const [gameState, setGameState] = useState<GameState>(() => createInitialGameState());
@@ -59,6 +60,7 @@ export const App: React.FC = () => {
   const [lastEvents, setLastEvents] = useState<string[]>([]);
   const [rightOpen, setRightOpen] = useState<boolean>(true);
   const [rightTab, setRightTab] = useState<RightTab>('DEBUG');
+  const [mobileTab, setMobileTab] = useState<MobileTab>('PLAYER');
   const [replayIndex, setReplayIndex] = useState<number | null>(null);
   const [victoryModalDismissed, setVictoryModalDismissed] = useState<boolean>(false);
   const [moveLogFilter, setMoveLogFilter] = useState<MoveLogFilter>('ALL');
@@ -377,6 +379,7 @@ export const App: React.FC = () => {
         const promoRow = selectedPiece.owner === 'P1' ? 23 : 0;
         if (selectedPiece.type === 'PAWN' && coord.row === promoRow) {
           setPendingPromotion({ pieceId: selectedPiece.id, to: coord });
+          setMobileTab('PLAYER');
           return;
         }
         if (selectedPiece.type === 'LAWYER') {
@@ -393,6 +396,7 @@ export const App: React.FC = () => {
               to: coord,
               seizedCoins: targetEnemy.coins ?? 0,
             });
+            setMobileTab('PLAYER');
             return;
           }
         }
@@ -489,6 +493,7 @@ export const App: React.FC = () => {
     setVictoryModalDismissed(true);
     setRightOpen(true);
     setRightTab('ANALYZER');
+    setMobileTab('ANALYZER');
     setMoveLogFilter(player);
     if (keyMoveIndex !== null) {
       setReplayIndex(keyMoveIndex);
@@ -499,6 +504,7 @@ export const App: React.FC = () => {
     setVictoryModalDismissed(true);
     setRightOpen(true);
     setRightTab('ANALYZER');
+    setMobileTab('ANALYZER');
     setMoveLogFilter('ALL');
     setReplayIndex(gameState.history.length > 0 ? 0 : -1);
   };
@@ -586,7 +592,7 @@ export const App: React.FC = () => {
           </button>
           <button
             type="button"
-            className="btn btn-sm btn-primary"
+            className="btn btn-sm btn-primary desktop-only-btn"
             onClick={() => setRightOpen((o) => !o)}
           >
             {rightOpen ? 'Hide Tools' : 'Show Debug & Replay'}
@@ -618,7 +624,10 @@ export const App: React.FC = () => {
           </div>
         )}
 
-        <main className={`main-grid ${rightOpen ? '' : 'right-collapsed'}`}>
+        <main
+          className={`main-grid ${rightOpen ? '' : 'right-collapsed'}`}
+          data-mobile-tab={mobileTab}
+        >
           <PlayerPanel
             snapshot={activeSnapshot}
             selectedPiece={selectedPiece}
@@ -668,120 +677,170 @@ export const App: React.FC = () => {
             )}
           </Board24x24>
 
-          {rightOpen && (
-            <aside className="right-sidebar" aria-label="Debug, Analyzer, and Economy Panels">
-              <div className="sidebar-tabs" role="tablist">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={rightTab === 'DEBUG'}
-                  className={`tab-btn ${rightTab === 'DEBUG' ? 'active' : ''}`}
-                  onClick={() => setRightTab('DEBUG')}
-                >
-                  Debug
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={rightTab === 'ANALYZER'}
-                  className={`tab-btn ${rightTab === 'ANALYZER' ? 'active' : ''}`}
-                  onClick={() => setRightTab('ANALYZER')}
-                >
-                  Analyzer ({gameState.history.length})
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={rightTab === 'LEDGER'}
-                  className={`tab-btn ${rightTab === 'LEDGER' ? 'active' : ''}`}
-                  onClick={() => setRightTab('LEDGER')}
-                >
-                  Ledger ({activeSnapshot.transactions.length})
-                </button>
-              </div>
+          {/* Mobile Bottom Panel Tabs */}
+          <div className="mobile-panel-tabs" role="tablist" aria-label="Mobile Panel Tabs">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === 'PLAYER'}
+              className={`tab-btn ${mobileTab === 'PLAYER' ? 'active' : ''}`}
+              onClick={() => setMobileTab('PLAYER')}
+            >
+              Play / Unit
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === 'DEBUG'}
+              className={`tab-btn ${mobileTab === 'DEBUG' ? 'active' : ''}`}
+              onClick={() => {
+                setMobileTab('DEBUG');
+                setRightTab('DEBUG');
+              }}
+            >
+              Debug
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === 'ANALYZER'}
+              className={`tab-btn ${mobileTab === 'ANALYZER' ? 'active' : ''}`}
+              onClick={() => {
+                setMobileTab('ANALYZER');
+                setRightTab('ANALYZER');
+              }}
+            >
+              Analyzer ({gameState.history.length})
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mobileTab === 'LEDGER'}
+              className={`tab-btn ${mobileTab === 'LEDGER' ? 'active' : ''}`}
+              onClick={() => {
+                setMobileTab('LEDGER');
+                setRightTab('LEDGER');
+              }}
+            >
+              Ledger
+            </button>
+          </div>
 
-              {rightTab === 'DEBUG' && (
-                <DebugPanel
-                  state={gameState}
-                  selectedPiece={selectedPiece}
-                  overlays={overlays}
-                  onToggleOverlay={(key) =>
-                    setOverlays((prev) => ({ ...prev, [key]: !prev[key] }))
-                  }
-                  targetingMode={targetingMode}
-                  onSetTargetingMode={setTargetingMode}
-                  onDebugAction={handleDebugAction}
-                  onResetMatch={handleReset}
-                  onUndo={handleUndo}
-                  onRedo={handleRedo}
-                  onExportJson={() => exportMatchJson(gameState)}
-                  onImportJson={handleImportJson}
-                />
-              )}
+          <aside
+            className={`right-sidebar ${rightOpen ? '' : 'desktop-hidden'}`}
+            aria-label="Debug, Analyzer, and Economy Panels"
+          >
+            <div className="sidebar-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rightTab === 'DEBUG'}
+                className={`tab-btn ${rightTab === 'DEBUG' ? 'active' : ''}`}
+                onClick={() => setRightTab('DEBUG')}
+              >
+                Debug
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rightTab === 'ANALYZER'}
+                className={`tab-btn ${rightTab === 'ANALYZER' ? 'active' : ''}`}
+                onClick={() => setRightTab('ANALYZER')}
+              >
+                Analyzer ({gameState.history.length})
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={rightTab === 'LEDGER'}
+                className={`tab-btn ${rightTab === 'LEDGER' ? 'active' : ''}`}
+                onClick={() => setRightTab('LEDGER')}
+              >
+                Ledger ({activeSnapshot.transactions.length})
+              </button>
+            </div>
 
-              {rightTab === 'ANALYZER' && (
-                <MoveLogPanel
-                  state={gameState}
-                  replayIndex={replayIndex}
-                  onSelectReplayIndex={setReplayIndex}
-                  playerFilter={moveLogFilter}
-                  onChangePlayerFilter={setMoveLogFilter}
-                />
-              )}
+            {rightTab === 'DEBUG' && (
+              <DebugPanel
+                state={gameState}
+                selectedPiece={selectedPiece}
+                overlays={overlays}
+                onToggleOverlay={(key) =>
+                  setOverlays((prev) => ({ ...prev, [key]: !prev[key] }))
+                }
+                targetingMode={targetingMode}
+                onSetTargetingMode={setTargetingMode}
+                onDebugAction={handleDebugAction}
+                onResetMatch={handleReset}
+                onUndo={handleUndo}
+                onRedo={handleRedo}
+                onExportJson={() => exportMatchJson(gameState)}
+                onImportJson={handleImportJson}
+              />
+            )}
 
-              {rightTab === 'LEDGER' && (
-                <div className="sidebar-scroll">
-                  <div className="card">
-                    <div className="card-title">
-                      <span>Banker Economy Ledger</span>
-                      <span className="mono">{activeSnapshot.transactions.length} tx</span>
-                    </div>
-                    {activeSnapshot.transactions.length === 0 ? (
-                      <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                        No coin transactions recorded yet.
-                      </div>
-                    ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                        {[...activeSnapshot.transactions].reverse().map((tx) => (
-                          <div
-                            key={tx.id}
-                            style={{
-                              padding: 6,
-                              borderRadius: 6,
-                              background: 'var(--bg-input)',
-                              border: '1px solid var(--border-subtle)',
-                              fontSize: 11,
-                            }}
-                          >
-                            <div
-                              className="row-flex"
-                              style={{ justifyContent: 'space-between' }}
-                            >
-                              <strong className="mono">
-                                T{tx.turn} {tx.player} · {tx.type}
-                              </strong>
-                              <strong
-                                style={{
-                                  color:
-                                    tx.amount >= 0 ? 'var(--accent-emerald)' : '#fca5a5',
-                                }}
-                              >
-                                {tx.amount >= 0 ? `+${tx.amount}` : tx.amount}
-                              </strong>
-                            </div>
-                            <div style={{ color: 'var(--text-secondary)' }}>{tx.reason}</div>
-                            <div className="mono" style={{ color: 'var(--text-muted)', fontSize: 10 }}>
-                              Banker: {tx.bankerId ?? 'N/A'} · Bal: {tx.resultingBalance}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
+            {rightTab === 'ANALYZER' && (
+              <MoveLogPanel
+                state={gameState}
+                replayIndex={replayIndex}
+                onSelectReplayIndex={setReplayIndex}
+                playerFilter={moveLogFilter}
+                onChangePlayerFilter={setMoveLogFilter}
+              />
+            )}
+
+            {rightTab === 'LEDGER' && (
+              <div className="sidebar-scroll">
+                <div className="card">
+                  <div className="card-title">
+                    <span>Banker Economy Ledger</span>
+                    <span className="mono">{activeSnapshot.transactions.length} tx</span>
                   </div>
+                  {activeSnapshot.transactions.length === 0 ? (
+                    <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+                      No coin transactions recorded yet.
+                    </div>
+                  ) : (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {[...activeSnapshot.transactions].reverse().map((tx) => (
+                        <div
+                          key={tx.id}
+                          style={{
+                            padding: 6,
+                            borderRadius: 6,
+                            background: 'var(--bg-input)',
+                            border: '1px solid var(--border-subtle)',
+                            fontSize: 11,
+                          }}
+                        >
+                          <div
+                            className="row-flex"
+                            style={{ justifyContent: 'space-between' }}
+                          >
+                            <strong className="mono">
+                              T{tx.turn} {tx.player} · {tx.type}
+                            </strong>
+                            <strong
+                              style={{
+                                color:
+                                  tx.amount >= 0 ? 'var(--accent-emerald)' : '#fca5a5',
+                              }}
+                            >
+                              {tx.amount >= 0 ? `+${tx.amount}` : tx.amount}
+                            </strong>
+                          </div>
+                          <div style={{ color: 'var(--text-secondary)' }}>{tx.reason}</div>
+                          <div className="mono" style={{ color: 'var(--text-muted)', fontSize: 10 }}>
+                            Banker: {tx.bankerId ?? 'N/A'} · Bal: {tx.resultingBalance}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              )}
-            </aside>
-          )}
+              </div>
+            )}
+          </aside>
         </main>
       </div>
     </div>

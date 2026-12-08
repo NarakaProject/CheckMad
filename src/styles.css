@@ -68,6 +68,7 @@
     display: grid;
     grid-template-rows: auto 1fr;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
   }
 
@@ -146,7 +147,15 @@
     grid-template-columns: 290px 1fr;
   }
 
-  @media (max-width: 1120px) {
+  .mobile-panel-tabs {
+    display: none;
+  }
+
+  .right-sidebar.desktop-hidden {
+    display: none;
+  }
+
+  @media (min-width: 901px) and (max-width: 1120px) {
     .main-grid {
       grid-template-columns: 260px 1fr;
     }
@@ -158,6 +167,68 @@
       width: 340px;
       z-index: 40;
       box-shadow: -8px 0 24px rgba(0, 0, 0, 0.6);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .topbar {
+      padding: 6px 10px;
+      gap: 6px;
+    }
+    .desktop-only-btn,
+    .pan-hint {
+      display: none;
+    }
+    .main-grid,
+    .main-grid.right-collapsed {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      overflow: hidden;
+    }
+    .board-stage {
+      order: 1;
+      flex: 1 1 56%;
+      min-height: 220px;
+    }
+    .board-viewport {
+      padding: 8px;
+    }
+    .mobile-panel-tabs {
+      order: 2;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      background: var(--bg-input);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+    }
+    .sidebar,
+    .right-sidebar,
+    .right-sidebar.desktop-hidden {
+      display: none;
+    }
+    .main-grid[data-mobile-tab='PLAYER'] .sidebar {
+      display: flex;
+      order: 3;
+      flex: 0 0 40%;
+      min-height: 160px;
+      max-height: 44dvh;
+      border-right: none;
+    }
+    .main-grid:not([data-mobile-tab='PLAYER']) .right-sidebar {
+      display: flex;
+      position: static;
+      width: 100%;
+      order: 3;
+      flex: 0 0 40%;
+      min-height: 160px;
+      max-height: 44dvh;
+      border-left: none;
+      box-shadow: none;
+    }
+    .right-sidebar .sidebar-tabs {
+      display: none;
     }
   }
 
@@ -338,6 +409,7 @@
     justify-content: center;
     padding: 14px;
     cursor: default;
+    touch-action: pan-x pan-y;
   }
 
   .board-wrapper {

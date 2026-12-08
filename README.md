@@ -54,13 +54,15 @@ Built in TypeScript and React with a pure, UI-independent game engine and a buil
 
 ## Included Tooling
 
-- **Hot-Seat 24×24 Board:** Zoom/pan grid (`Shift+Drag`), move/capture indicators, ability targeting previews, Pawn promotion & Lawyer seizure pickers, combat VFX for Nuke & Behemoth sweeps, and a Chess.com-style post-match result modal.
+- **Hot-Seat 24×24 Board:** Zoom/pan grid (desktop `Shift+Drag`, mobile pinch-to-zoom & 2-finger pan, responsive bottom tabs on phone screens), move/capture indicators, ability targeting previews, Pawn promotion & Lawyer seizure pickers, combat VFX for Nuke & Behemoth sweeps, and a Chess.com-style post-match result modal.
 - **Admin / Debug Panel:** 7 board overlay toggles (Legal Moves, Attack Range, Sniper LoS, X-Ray Mines, Aegis Protection, Threatened Pieces, Combat VFX), per-Banker & bulk coin injector, quick scenario presets (`Prep Wizard`, `Prep Nuke`, `Prep Behemoth`, `Enemy Banker 3.5k`), piece spawner/teleporter/owner-flip, Behemoth phase & Mimic moveset toggles, unlimited Undo/Redo, and JSON scenario Export/Import.
 - **Move Analyzer & Time-Travel Replay:** Deterministic classification (`BRILLIANT`, `BEST`, `GOOD`, `INACCURACY`, `MISTAKE`, `BLUNDER`, `DEBUG`) with material/coin delta notes, per-player filtering, and read-only historical board inspection.
 
 ---
 
-## Running Locally
+## Playing Online & Running Locally
+
+- **GitHub Pages:** https://narakaproject.github.io/CheckMad/ (auto-deployed from `main` via GitHub Actions)
 
 ```bash
 npm install
