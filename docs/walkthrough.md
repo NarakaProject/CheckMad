@@ -5,7 +5,7 @@
 1. **48-Piece per Player / 96-Total 24×24 Roster (18 `PieceType`s)**
    - Columns `A–X` on front rank (`row 2` for P1, `row 23` for P2) hold **24 Pawns** per player.
    - Columns `A–X` on back rank (`row 1` for P1, `row 24` for P2) hold **24 pieces** per player:
-     - Left Wing (`A–H`): `NINJA, TELEPORTER, AEGIS, BANKER, SNIPER, NUKE, GODZILLA (EGGS), WIZARD`
+     - Left Wing (`A–H`): `NINJA, TELEPORTER, AEGIS, BANKER, SNIPER, NUKE, BEHEMOTH (EGGS), WIZARD`
      - Classical Center (`I–P`): `ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK`
      - Right Wing (`Q–X`): `LAWYER, GAMBLER, SABOTEUR, MIMIC, BANKER, AEGIS, TELEPORTER, NINJA`
    - Configured in `src/config/boardPreset.ts` and reflected consistently in `Blueprint.md`, `docs/architecture.md`, `docs/rule_ambiguities.md`, and `tests/board.test.ts`.
@@ -25,14 +25,14 @@
    - **1 living allied Banker:** Seized coins automatically transfer to that sole living Banker without extra UI prompt.
    - **2+ living allied Bankers:** Engine requires deterministic `seizeTargetBankerId` on `MOVE`, and UI opens a **Lawyer Seizure Target** picker in `PlayerPanel` so the player directs the coins to Banker 1 or Banker 2. Choice and resulting balances are preserved in `transactions`, `MoveLogEntry`, Undo/Redo, and Time-Travel Replay.
 
-5. **Wizard, Nuclear Bomb, Godzilla, Aegis, Saboteur, Teleporter & Mimic**
-   - All remaining special mechanics (`Wizard` 5-kill + 2,500-coin Necromancy excluding Holy Pieces; `Nuclear Bomb` 5×5 blast sparing `Godzilla` and `Aegis` with fiery 5×5 + burn/awaken/shield Combat VFX; `Godzilla` `EGGS -> AWAKENED` evolution and 5,000-coin 1-direction `Atomic Line Sweep` (`UP`/`DOWN`/`LEFT`/`RIGHT`) with two-way `Aegis` blocking and beam/nullify VFX; `Saboteur` max-3 hidden mines with friendly fire and King pushback/`SHOCKED`; `Teleporter` 1-square adjacent deterministic nearest-square extraction blocked by `SHOCKED` or distance > 1; `Mimic` base-moveset inheritance excluding Holy Pieces and resetting vs enemy `Mimic`) are implemented in `src/engine/rules.ts`, `src/engine/engine.ts`, and `src/ui/Board24x24.tsx`.
+5. **Wizard, Nuclear Bomb, Behemoth, Aegis, Saboteur, Teleporter & Mimic**
+   - All remaining special mechanics (`Wizard` 5-kill + 2,500-coin Necromancy excluding Holy Pieces; `Nuclear Bomb` 5×5 blast sparing `Behemoth` and `Aegis` with fiery 5×5 + burn/awaken/shield Combat VFX; `Behemoth` `EGGS -> AWAKENED` evolution and 5,000-coin 1-direction `Atomic Line Sweep` (`UP`/`DOWN`/`LEFT`/`RIGHT`) with two-way `Aegis` blocking and beam/nullify VFX; `Saboteur` max-3 hidden mines with friendly fire and King pushback/`SHOCKED`; `Teleporter` 1-square adjacent deterministic nearest-square extraction blocked by `SHOCKED` or distance > 1; `Mimic` base-moveset inheritance excluding Holy Pieces and resetting vs enemy `Mimic`) are implemented in `src/engine/rules.ts`, `src/engine/engine.ts`, and `src/ui/Board24x24.tsx`.
 
 6. **Check, Checkmate, Stalemate, Resign & Context-Aware Move Analyzer**
-   - Kings are strictly protected from elimination across all moves, captures, Sniper shots, Nuclear blasts, Godzilla sweeps, and mines.
+   - Kings are strictly protected from elimination across all moves, captures, Sniper shots, Nuclear blasts, Behemoth sweeps, and mines.
    - `isKingInCheck`, `getLegalActions`, and `hasAnyLegalAction` in `src/engine/rules.ts` filter actions during Check so only King-saving moves/abilities are permitted, and detect `CHECKMATE` / `STALEMATE` cleanly.
    - Players can resign at any point during their turn (`RESIGN` action and UI control), ending the match with `gameOver = true`.
-   - `src/engine/analyzer.ts` classifies `CHECKMATE`, `RESIGN`, and zero-kill `NUKE` detonations that awaken `GODZILLA` (`EGGS -> AWAKENED`) using playfield readiness, Banker reserve, key-ally loss, and King safety (`INACCURACY` vs `MISTAKE`/`BLUNDER` vs `GOOD`) without false automatic `BLUNDER`s.
+   - `src/engine/analyzer.ts` classifies `CHECKMATE`, `RESIGN`, and zero-kill `NUKE` detonations that awaken `BEHEMOTH` (`EGGS -> AWAKENED`) using playfield readiness, Banker reserve, key-ally loss, and King safety (`INACCURACY` vs `MISTAKE`/`BLUNDER` vs `GOOD`) without false automatic `BLUNDER`s.
 
 ## 2. Verification Results
 

@@ -23,7 +23,7 @@ export interface BoardOverlays {
 
 export interface CombatVfxState {
   id: number;
-  kind: 'NUKE' | 'GODZILLA_SWEEP';
+  kind: 'NUKE' | 'BEHEMOTH_SWEEP';
   origin: Coord;
   affectedCoords: Coord[];
   burnedCoords: Array<{ coord: Coord; label: string }>;
@@ -36,7 +36,7 @@ export type TargetingMode =
   | { kind: 'NONE' }
   | { kind: 'SNIPER_SHOOT'; pieceId: string; targetCoords: Coord[] }
   | { kind: 'WIZARD_REVIVE'; pieceId: string; deadPieceId: string; targetCoords: Coord[] }
-  | { kind: 'GODZILLA_SWEEP'; pieceId: string; targetCoords: Coord[] }
+  | { kind: 'BEHEMOTH_SWEEP'; pieceId: string; targetCoords: Coord[] }
   | { kind: 'GAMBLER_WAGER_DASH'; pieceId: string; targetCoords: Coord[] }
   | { kind: 'GAMBLER_ALL_IN'; pieceId: string; targetCoords: Coord[] }
   | { kind: 'SABOTEUR_PLANT_MINE'; pieceId: string; targetCoords: Coord[] }
@@ -105,7 +105,7 @@ export const Board24x24: React.FC<Board24x24Props> = ({
     if (
       targetingMode.kind === 'SNIPER_SHOOT' ||
       targetingMode.kind === 'WIZARD_REVIVE' ||
-      targetingMode.kind === 'GODZILLA_SWEEP' ||
+      targetingMode.kind === 'BEHEMOTH_SWEEP' ||
       targetingMode.kind === 'GAMBLER_WAGER_DASH' ||
       targetingMode.kind === 'GAMBLER_ALL_IN' ||
       targetingMode.kind === 'SABOTEUR_PLANT_MINE'
@@ -119,7 +119,7 @@ export const Board24x24: React.FC<Board24x24Props> = ({
   const vfxLookup = useMemo(() => {
     const empty = {
       active: false,
-      kind: 'NUKE' as 'NUKE' | 'GODZILLA_SWEEP',
+      kind: 'NUKE' as 'NUKE' | 'BEHEMOTH_SWEEP',
       affected: new Set<string>(),
       burned: new Map<string, string>(),
       blocked: new Set<string>(),
@@ -395,10 +395,10 @@ export const Board24x24: React.FC<Board24x24Props> = ({
                   isFxAffected
                     ? vfxLookup.kind === 'NUKE'
                       ? 'fx-nuke-blast'
-                      : 'fx-godzilla-beam'
+                      : 'fx-behemoth-beam'
                     : '',
                   isFxBlocked || fxSavedLabel ? 'fx-aegis-block' : '',
-                  isFxAwakened ? 'fx-godzilla-awaken' : '',
+                  isFxAwakened ? 'fx-behemoth-awaken' : '',
                 ]
                   .filter(Boolean)
                   .join(' ');

@@ -43,7 +43,7 @@ function mkPiece(
     kills: 0,
     statusEffects: [],
     coins: type === 'BANKER' ? 0 : undefined,
-    godzillaPhase: type === 'GODZILLA' ? 'EGGS' : undefined,
+    behemothPhase: type === 'BEHEMOTH' ? 'EGGS' : undefined,
     mimicMoveset: type === 'MIMIC' ? 'MIMIC' : undefined,
     ...extra,
   };
@@ -245,17 +245,17 @@ describe('Economy, State Integrity, Undo/Redo, JSON I/O, Analyzer & Replay', () 
     expect(undone.winner).toBeNull();
   });
 
-  it('Move Analyzer evaluates zero-kill NUKE awakening GODZILLA by playfield context (INACCURACY vs MISTAKE vs GOOD)', () => {
+  it('Move Analyzer evaluates zero-kill NUKE awakening BEHEMOTH by playfield context (INACCURACY vs MISTAKE vs GOOD)', () => {
     const k1 = mkPiece('k1', 'P1', 'KING', 'M1');
     const k2 = mkPiece('k2', 'P2', 'KING', 'M24');
 
-    // Case A: Early game (turn 3), awakens Godzilla, 0 enemy kills, no key allies lost, King & Banker safe -> INACCURACY (NOT BLUNDER!)
+    // Case A: Early game (turn 3), awakens Behemoth, 0 enemy kills, no key allies lost, King & Banker safe -> INACCURACY (NOT BLUNDER!)
     const earlyState = makeCustom(
       [
         k1,
         k2,
         mkPiece('nk1', 'P1', 'NUKE', 'F10'),
-        mkPiece('gz1', 'P1', 'GODZILLA', 'G10', { godzillaPhase: 'EGGS' }),
+        mkPiece('gz1', 'P1', 'BEHEMOTH', 'G10', { behemothPhase: 'EGGS' }),
         mkPiece('bk1', 'P1', 'BANKER', 'D1', { coins: 4500 }),
       ],
       'P1',
@@ -275,7 +275,7 @@ describe('Economy, State Integrity, Undo/Redo, JSON I/O, Analyzer & Replay', () 
         k1,
         k2,
         mkPiece('nk1', 'P1', 'NUKE', 'F10'),
-        mkPiece('gz1', 'P1', 'GODZILLA', 'G10', { godzillaPhase: 'EGGS' }),
+        mkPiece('gz1', 'P1', 'BEHEMOTH', 'G10', { behemothPhase: 'EGGS' }),
         mkPiece('r1', 'P1', 'ROOK', 'F11'), // key ally inside 5x5!
         mkPiece('bk1', 'P1', 'BANKER', 'D1', { coins: 4500 }),
       ],
@@ -296,7 +296,7 @@ describe('Economy, State Integrity, Undo/Redo, JSON I/O, Analyzer & Replay', () 
         k1,
         k2,
         mkPiece('nk1', 'P1', 'NUKE', 'F10'),
-        mkPiece('gz1', 'P1', 'GODZILLA', 'G10', { godzillaPhase: 'EGGS' }),
+        mkPiece('gz1', 'P1', 'BEHEMOTH', 'G10', { behemothPhase: 'EGGS' }),
         mkPiece('bk1', 'P1', 'BANKER', 'D1', { coins: 9000 }),
       ],
       'P1',

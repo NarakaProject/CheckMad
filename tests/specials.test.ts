@@ -29,7 +29,7 @@ function p(
     kills: 0,
     statusEffects: [],
     coins: type === 'BANKER' ? 0 : undefined,
-    godzillaPhase: type === 'GODZILLA' ? 'EGGS' : undefined,
+    behemothPhase: type === 'BEHEMOTH' ? 'EGGS' : undefined,
     mimicMoveset: type === 'MIMIC' ? 'MIMIC' : undefined,
     ...extra,
   };
@@ -181,10 +181,10 @@ describe('Special Mechanics & Interactions', () => {
     expect(okRevive.state.pieces.find((x) => x.id === 'bk1')!.coins).toBe(500);
   });
 
-  it('Nuclear 5x5 detonation evolves Godzilla and spares Aegis-protected units', () => {
+  it('Nuclear 5x5 detonation evolves Behemoth and spares Aegis-protected units', () => {
     const nuke = p('nk1', 'P1', 'NUKE', 'L12');
     const bk = p('bk1', 'P1', 'BANKER', 'D1', { coins: 4000 });
-    const gz = p('gz1', 'P1', 'GODZILLA', 'M13', { godzillaPhase: 'EGGS' });
+    const gz = p('gz1', 'P1', 'BEHEMOTH', 'M13', { behemothPhase: 'EGGS' });
     const aegis = p('ae1', 'P2', 'AEGIS', 'N12'); // enemy Aegis protects itself and M12/N13
     const protectedAlly = p('pa', 'P1', 'PAWN', 'N13'); // adjacent to enemy Aegis -> protected!
     const unprotectedEnemy = p('ue', 'P2', 'ROOK', 'J10'); // inside 5x5 (dist 2), not protected
@@ -204,11 +204,11 @@ describe('Special Mechanics & Interactions', () => {
     expect(res.state.pieces.find((x) => x.id === 'ae1')).toBeDefined(); // Aegis survived
     expect(res.state.pieces.find((x) => x.id === 'pa')).toBeDefined(); // Protected by Aegis
     const gzAfter = res.state.pieces.find((x) => x.id === 'gz1')!;
-    expect(gzAfter.godzillaPhase).toBe('AWAKENED'); // Evolved!
+    expect(gzAfter.behemothPhase).toBe('AWAKENED'); // Evolved!
   });
 
-  it('Godzilla Atomic Line Sweep costs 5000, sweeps 1 chosen direction only, and stops two-way at Aegis', () => {
-    const gz = p('gz1', 'P1', 'GODZILLA', 'L12', { godzillaPhase: 'AWAKENED' });
+  it('Behemoth Atomic Line Sweep costs 5000, sweeps 1 chosen direction only, and stops two-way at Aegis', () => {
+    const gz = p('gz1', 'P1', 'BEHEMOTH', 'L12', { behemothPhase: 'AWAKENED' });
     const bk = p('bk1', 'P1', 'BANKER', 'D1', { coins: 10000 });
     const untouchedLeft = p('v1', 'P1', 'PAWN', 'H12'); // opposite direction -> untouched!
     const untouchedUp = p('v2', 'P2', 'PAWN', 'L16'); // perpendicular -> untouched!
@@ -236,7 +236,7 @@ describe('Special Mechanics & Interactions', () => {
 
     // 1. Sweep RIGHT: kills M12, stops at allied Aegis O12, spares R12, leaves H12 (LEFT) & L16 (UP) untouched
     let res = dispatchAction(state, {
-      type: 'GODZILLA_SWEEP',
+      type: 'BEHEMOTH_SWEEP',
       pieceId: 'gz1',
       direction: 'RIGHT',
       bankerId: 'bk1',
@@ -253,7 +253,7 @@ describe('Special Mechanics & Interactions', () => {
     res = dispatchAction(
       { ...res.state, currentPlayer: 'P1' },
       {
-        type: 'GODZILLA_SWEEP',
+        type: 'BEHEMOTH_SWEEP',
         pieceId: 'gz1',
         direction: 'UP',
         bankerId: 'bk1',

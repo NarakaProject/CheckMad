@@ -15,7 +15,7 @@ import { getEligibleBankers } from './economy';
 import {
   Coord,
   GameSnapshot,
-  GodzillaSweepDirection,
+  BehemothSweepDirection,
   HOLY_PIECES,
   Piece,
   PieceType,
@@ -341,11 +341,11 @@ function getMovesByPattern(
       addRayMoves(piece, pieceMap, ORTHOGONAL_DIRS, 1, canCapture, forbidHoly, out);
       break;
     }
-    case 'GODZILLA': {
+    case 'BEHEMOTH': {
       if (isMimicCopy) {
-        // Mimic copies base Godzilla movement (1 sq 8-dir, able to capture non-Holy)
+        // Mimic copies base Behemoth movement (1 sq 8-dir, able to capture non-Holy)
         addRayMoves(piece, pieceMap, EIGHT_DIRS, 1, true, true, out);
-      } else if (piece.godzillaPhase === 'AWAKENED') {
+      } else if (piece.behemothPhase === 'AWAKENED') {
         addRayMoves(piece, pieceMap, EIGHT_DIRS, 2, true, false, out);
       } else {
         // EGGS phase: 1 sq 8-dir, cannot capture
@@ -665,7 +665,7 @@ export function canNukeResolveCheck(
       removedIds.add(target.id);
       continue;
     }
-    if (target.type === 'KING' || target.type === 'GODZILLA') continue;
+    if (target.type === 'KING' || target.type === 'BEHEMOTH') continue;
     if (isSquareProtectedByAegis(pieces, target.pos, config)) continue;
     removedIds.add(target.id);
   }
@@ -690,17 +690,17 @@ export function getNuclearBlastAffectedSquares(
   return squares;
 }
 
-const SWEEP_DIRECTION_VECTORS: Record<GodzillaSweepDirection, Coord> = {
+const SWEEP_DIRECTION_VECTORS: Record<BehemothSweepDirection, Coord> = {
   UP: { col: 0, row: 1 },
   DOWN: { col: 0, row: -1 },
   LEFT: { col: -1, row: 0 },
   RIGHT: { col: 1, row: 0 },
 };
 
-export function getGodzillaSweepDirectionFromTarget(
+export function getBehemothSweepDirectionFromTarget(
   origin: Coord,
   target: Coord
-): GodzillaSweepDirection | null {
+): BehemothSweepDirection | null {
   const dc = target.col - origin.col;
   const dr = target.row - origin.row;
   if (dc === 0 && dr > 0) return 'UP';
@@ -710,9 +710,9 @@ export function getGodzillaSweepDirectionFromTarget(
   return null;
 }
 
-export function getGodzillaSweepAffectedSquares(
-  godzilla: Piece,
-  direction: GodzillaSweepDirection,
+export function getBehemothSweepAffectedSquares(
+  behemoth: Piece,
+  direction: BehemothSweepDirection,
   pieces: readonly Piece[],
   config: BalanceConfig = DEFAULT_BALANCE_CONFIG
 ): {
@@ -731,8 +731,8 @@ export function getGodzillaSweepAffectedSquares(
 
   for (let step = 1; step < 24; step++) {
     const sq = {
-      col: godzilla.pos.col + dir.col * step,
-      row: godzilla.pos.row + dir.row * step,
+      col: behemoth.pos.col + dir.col * step,
+      row: behemoth.pos.row + dir.row * step,
     };
     if (!isValidCoord(sq)) break;
     const occupant = pieceMap.get(coordKey(sq));
@@ -758,23 +758,23 @@ export function getGodzillaSweepAffectedSquares(
   return { affectedCoords, killedPieces, blockedByAegis, protectedPieces };
 }
 
-export function canGodzillaSweepResolveCheck(
-  godzilla: Piece,
-  direction: GodzillaSweepDirection,
+export function canBehemothSweepResolveCheck(
+  behemoth: Piece,
+  direction: BehemothSweepDirection,
   pieces: readonly Piece[],
   config: BalanceConfig = DEFAULT_BALANCE_CONFIG
 ): boolean {
   if (
-    godzilla.type !== 'GODZILLA' ||
-    godzilla.godzillaPhase !== 'AWAKENED' ||
-    isPieceExhausted(godzilla)
+    behemoth.type !== 'BEHEMOTH' ||
+    behemoth.behemothPhase !== 'AWAKENED' ||
+    isPieceExhausted(behemoth)
   ) {
     return false;
   }
-  const sweep = getGodzillaSweepAffectedSquares(godzilla, direction, pieces, config);
+  const sweep = getBehemothSweepAffectedSquares(behemoth, direction, pieces, config);
   const removedIds = new Set(sweep.killedPieces.map((p) => p.id));
   const sim = simulateRemovePieces(pieces, removedIds);
-  return !isKingInCheck(sim, godzilla.owner, config);
+  return !isKingInCheck(sim, behemoth.owner, config);
 }
 
 export function getGamblerWagerDashTargets(
@@ -977,15 +977,15 @@ export function getLegalActions(
     }
 
     if (
-      piece.type === 'GODZILLA' &&
-      piece.godzillaPhase === 'AWAKENED' &&
+      piece.type === 'BEHEMOTH' &&
+      piece.behemothPhase === 'AWAKENED' &&
       bestBankerId &&
-      maxBankerCoins >= config.godzillaSweepCost
+      maxBankerCoins >= config.behemothSweepCost
     ) {
-      for (const dir of ['UP', 'DOWN', 'LEFT', 'RIGHT'] as GodzillaSweepDirection[]) {
-        if (canGodzillaSweepResolveCheck(piece, dir, pieces, config)) {
+      for (const dir of ['UP', 'DOWN', 'LEFT', 'RIGHT'] as BehemothSweepDirection[]) {
+        if (canBehemothSweepResolveCheck(piece, dir, pieces, config)) {
           actions.push({
-            type: 'GODZILLA_SWEEP',
+            type: 'BEHEMOTH_SWEEP',
             pieceId: piece.id,
             direction: dir,
             bankerId: bestBankerId,
@@ -1074,12 +1074,12 @@ export function hasAnyLegalAction(
     }
 
     if (
-      piece.type === 'GODZILLA' &&
-      piece.godzillaPhase === 'AWAKENED' &&
-      maxBankerCoins >= config.godzillaSweepCost
+      piece.type === 'BEHEMOTH' &&
+      piece.behemothPhase === 'AWAKENED' &&
+      maxBankerCoins >= config.behemothSweepCost
     ) {
-      for (const dir of ['UP', 'DOWN', 'LEFT', 'RIGHT'] as GodzillaSweepDirection[]) {
-        if (canGodzillaSweepResolveCheck(piece, dir, pieces, config)) return true;
+      for (const dir of ['UP', 'DOWN', 'LEFT', 'RIGHT'] as BehemothSweepDirection[]) {
+        if (canBehemothSweepResolveCheck(piece, dir, pieces, config)) return true;
       }
     }
 

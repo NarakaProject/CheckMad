@@ -61,9 +61,9 @@ export function validateGameSnapshot(
       }
     }
 
-    if (piece.type === 'GODZILLA') {
-      if (piece.godzillaPhase !== 'EGGS' && piece.godzillaPhase !== 'AWAKENED') {
-        errors.push(`Invalid Godzilla phase on ${piece.id}: ${String(piece.godzillaPhase)}`);
+    if (piece.type === 'BEHEMOTH') {
+      if (piece.behemothPhase !== 'EGGS' && piece.behemothPhase !== 'AWAKENED') {
+        errors.push(`Invalid Behemoth phase on ${piece.id}: ${String(piece.behemothPhase)}`);
       }
     }
 

@@ -8,14 +8,14 @@ import { coordToAlgebraic } from '../engine/coords';
 import { getLivingBankers, getTotalPlayerCoins } from '../engine/economy';
 import { getRescueActionSummaries } from '../engine/engine';
 import {
-  canGodzillaSweepResolveCheck,
+  canBehemothSweepResolveCheck,
   canNukeResolveCheck,
   canUseTeleporterExtraction,
   canWizardRevive,
   getEligibleRevivePieces,
   getGamblerAllInTargets,
   getGamblerWagerDashTargets,
-  getGodzillaSweepAffectedSquares,
+  getBehemothSweepAffectedSquares,
   getSaboteurPlantTargets,
   getSniperShootTargets,
   getWizardReviveSquares,
@@ -25,7 +25,7 @@ import {
 import {
   Coord,
   GameSnapshot,
-  GodzillaSweepDirection,
+  BehemothSweepDirection,
   Piece,
   PlayerAction,
   PromotionPieceType,
@@ -374,9 +374,9 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                   Wallet: <strong>{selectedPiece.coins ?? 0} coins</strong>
                 </div>
               )}
-              {selectedPiece.type === 'GODZILLA' && (
+              {selectedPiece.type === 'BEHEMOTH' && (
                 <div>
-                  Phase: <strong>{selectedPiece.godzillaPhase}</strong>
+                  Phase: <strong>{selectedPiece.behemothPhase}</strong>
                 </div>
               )}
               {selectedPiece.type === 'MIMIC' && (
@@ -531,16 +531,16 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                   );
                 })()}
 
-                {selectedPiece.type === 'GODZILLA' && (
+                {selectedPiece.type === 'BEHEMOTH' && (
                   <>
-                    {selectedPiece.godzillaPhase === 'EGGS' ? (
+                    {selectedPiece.behemothPhase === 'EGGS' ? (
                       <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
                         EGGS phase: Expose to Nuclear Bomb blast to awaken!
                       </span>
                     ) : (
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                         <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>
-                          Atomic Line Sweep ({config.godzillaSweepCost} c) — Choose 1 Direction:
+                          Atomic Line Sweep ({config.behemothSweepCost} c) — Choose 1 Direction:
                         </span>
                         <div className="grid-2">
                           {(
@@ -549,15 +549,15 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                               { dir: 'DOWN', label: '↓ Down' },
                               { dir: 'LEFT', label: '← Left' },
                               { dir: 'RIGHT', label: '→ Right' },
-                            ] as Array<{ dir: GodzillaSweepDirection; label: string }>
+                            ] as Array<{ dir: BehemothSweepDirection; label: string }>
                           ).map(({ dir, label }) => {
-                            const preview = getGodzillaSweepAffectedSquares(
+                            const preview = getBehemothSweepAffectedSquares(
                               selectedPiece,
                               dir,
                               snapshot.pieces,
                               config
                             );
-                            const resolvesCheck = canGodzillaSweepResolveCheck(
+                            const resolvesCheck = canBehemothSweepResolveCheck(
                               selectedPiece,
                               dir,
                               snapshot.pieces,
@@ -568,7 +568,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                                 key={dir}
                                 type="button"
                                 className="btn btn-danger btn-sm"
-                                disabled={!canAfford(config.godzillaSweepCost) || !resolvesCheck}
+                                disabled={!canAfford(config.behemothSweepCost) || !resolvesCheck}
                                 title={
                                   resolvesCheck
                                     ? undefined
@@ -582,7 +582,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                                   if (!activeBanker) return;
                                   onPreviewSquares([]);
                                   onExecuteAction({
-                                    type: 'GODZILLA_SWEEP',
+                                    type: 'BEHEMOTH_SWEEP',
                                     pieceId: selectedPiece.id,
                                     direction: dir,
                                     bankerId: activeBanker.id,
@@ -597,13 +597,13 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                         <button
                           type="button"
                           className="btn btn-primary btn-sm"
-                          disabled={!canAfford(config.godzillaSweepCost)}
+                          disabled={!canAfford(config.behemothSweepCost)}
                           onClick={() => {
                             const allRays = (
-                              ['UP', 'DOWN', 'LEFT', 'RIGHT'] as GodzillaSweepDirection[]
+                              ['UP', 'DOWN', 'LEFT', 'RIGHT'] as BehemothSweepDirection[]
                             )
                               .filter((d) =>
-                                canGodzillaSweepResolveCheck(
+                                canBehemothSweepResolveCheck(
                                   selectedPiece,
                                   d,
                                   snapshot.pieces,
@@ -612,7 +612,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                               )
                               .flatMap(
                                 (d) =>
-                                  getGodzillaSweepAffectedSquares(
+                                  getBehemothSweepAffectedSquares(
                                     selectedPiece,
                                     d,
                                     snapshot.pieces,
@@ -621,7 +621,7 @@ export const PlayerPanel: React.FC<PlayerPanelProps> = ({
                               );
                             onPreviewSquares([]);
                             onSetTargetingMode({
-                              kind: 'GODZILLA_SWEEP',
+                              kind: 'BEHEMOTH_SWEEP',
                               pieceId: selectedPiece.id,
                               targetCoords: allRays,
                             });

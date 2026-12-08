@@ -85,7 +85,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
   const handlePrepSweep = () => {
     const owner = state.currentPlayer;
     const bankers = owner === 'P1' ? p1Bankers : p2Bankers;
-    const godzilla = state.pieces.find((p) => p.owner === owner && p.type === 'GODZILLA');
+    const behemoth = state.pieces.find((p) => p.owner === owner && p.type === 'BEHEMOTH');
     if (bankers[0]) {
       onDebugAction({
         type: 'DEBUG_SET_BANKER_COINS',
@@ -93,10 +93,10 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
         coins: Math.max(bankers[0].coins ?? 0, 5000),
       });
     }
-    if (godzilla && godzilla.godzillaPhase !== 'AWAKENED') {
+    if (behemoth && behemoth.behemothPhase !== 'AWAKENED') {
       onDebugAction({
-        type: 'DEBUG_TOGGLE_GODZILLA_PHASE',
-        pieceId: godzilla.id,
+        type: 'DEBUG_TOGGLE_BEHEMOTH_PHASE',
+        pieceId: behemoth.id,
         phase: 'AWAKENED',
       });
     }
@@ -109,7 +109,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
     { key: 'xrayMines', label: 'X-Ray Mines (P1 & P2)' },
     { key: 'aegisProtection', label: 'Aegis Protection Aura' },
     { key: 'threatenedPieces', label: 'Threatened Pieces' },
-    { key: 'combatVfx', label: 'Combat VFX (Nuke & Godzilla)' },
+    { key: 'combatVfx', label: 'Combat VFX (Nuke & Behemoth)' },
   ];
 
   const handleSpawnByCoord = () => {
@@ -309,7 +309,7 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
                 Prep Wizard (2.5k+5k)
               </button>
               <button type="button" className="btn btn-sm" onClick={handlePrepSweep}>
-                Prep Godzilla (5k+Awk)
+                Prep Behemoth (5k+Awk)
               </button>
               <button
                 type="button"
@@ -505,18 +505,18 @@ export const DebugPanel: React.FC<DebugPanelProps> = ({
               </div>
             )}
 
-            {selectedPiece.type === 'GODZILLA' && (
+            {selectedPiece.type === 'BEHEMOTH' && (
               <button
                 type="button"
                 className="btn btn-sm btn-gold"
                 onClick={() =>
                   onDebugAction({
-                    type: 'DEBUG_TOGGLE_GODZILLA_PHASE',
+                    type: 'DEBUG_TOGGLE_BEHEMOTH_PHASE',
                     pieceId: selectedPiece.id,
                   })
                 }
               >
-                Toggle Godzilla Phase ({selectedPiece.godzillaPhase})
+                Toggle Behemoth Phase ({selectedPiece.behemothPhase})
               </button>
             )}
 

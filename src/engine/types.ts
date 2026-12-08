@@ -13,7 +13,7 @@ export type PieceType =
   | 'NINJA'
   | 'SNIPER'
   | 'NUKE'
-  | 'GODZILLA'
+  | 'BEHEMOTH'
   | 'WIZARD'
   | 'LAWYER'
   | 'GAMBLER'
@@ -22,9 +22,9 @@ export type PieceType =
 
 export type StatusEffect = 'EXHAUSTED' | 'SHOCKED';
 
-export type GodzillaPhase = 'EGGS' | 'AWAKENED';
+export type BehemothPhase = 'EGGS' | 'AWAKENED';
 
-export type GodzillaSweepDirection = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
+export type BehemothSweepDirection = 'UP' | 'DOWN' | 'LEFT' | 'RIGHT';
 
 export type PromotionPieceType = 'QUEEN' | 'ROOK' | 'BISHOP' | 'KNIGHT';
 
@@ -40,7 +40,7 @@ export interface Piece {
   pos: Coord;
   kills: number;
   coins?: number; // BANKER only
-  godzillaPhase?: GodzillaPhase; // GODZILLA only
+  behemothPhase?: BehemothPhase; // BEHEMOTH only
   mimicMoveset?: PieceType; // MIMIC only (default: 'MIMIC')
   statusEffects: StatusEffect[];
   statusDurations?: Partial<Record<StatusEffect, number>>; // remaining owner turns
@@ -124,9 +124,9 @@ export type PlayerAction =
       bankerId: string;
     }
   | {
-      type: 'GODZILLA_SWEEP';
+      type: 'BEHEMOTH_SWEEP';
       pieceId: string;
-      direction: GodzillaSweepDirection;
+      direction: BehemothSweepDirection;
       bankerId: string;
     }
   | {
@@ -164,7 +164,7 @@ export type DebugAction =
       coins: number;
     }
   | { type: 'DEBUG_SET_WIZARD_KILLS'; pieceId: string; kills: number }
-  | { type: 'DEBUG_TOGGLE_GODZILLA_PHASE'; pieceId: string; phase?: GodzillaPhase }
+  | { type: 'DEBUG_TOGGLE_BEHEMOTH_PHASE'; pieceId: string; phase?: BehemothPhase }
   | { type: 'DEBUG_SET_MIMIC_MOVESET'; pieceId: string; moveset: PieceType }
   | { type: 'DEBUG_ADD_STATUS'; pieceId: string; status: StatusEffect }
   | { type: 'DEBUG_REMOVE_STATUS'; pieceId: string; status: StatusEffect };
@@ -220,7 +220,7 @@ export const ALL_PIECE_TYPES: readonly PieceType[] = [
   'NINJA',
   'SNIPER',
   'NUKE',
-  'GODZILLA',
+  'BEHEMOTH',
   'WIZARD',
   'LAWYER',
   'GAMBLER',

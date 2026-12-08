@@ -23,7 +23,7 @@ export const WING_LEFT_ORDER: readonly PieceType[] = [
   'BANKER',     // D (3)
   'SNIPER',     // E (4)
   'NUKE',       // F (5)
-  'GODZILLA',   // G (6)
+  'BEHEMOTH',   // G (6)
   'WIZARD',     // H (7)
 ];
 
@@ -57,8 +57,8 @@ function createPiece(
 
   if (type === 'BANKER') {
     piece.coins = 0;
-  } else if (type === 'GODZILLA') {
-    piece.godzillaPhase = 'EGGS';
+  } else if (type === 'BEHEMOTH') {
+    piece.behemothPhase = 'EGGS';
   } else if (type === 'MIMIC') {
     piece.mimicMoveset = 'MIMIC';
   }

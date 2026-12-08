@@ -18,7 +18,7 @@ Dokumen ini adalah spesifikasi baku (*Single Source of Truth*) untuk pengembanga
 * Sistem berbasis giliran bergantian (*turn-based*).
 * Setiap pemain memiliki **1 Aksi Utama per *turn*** (memindahkan bidak, melakukan serangan jarak jauh, atau mengaktifkan *skill/power* aktif), kecuali dinyatakan lain pada aturan bidak tertentu.
 * Pergerakan dan eksekusi serangan jarak jauh terpisah dalam *turn* yang berbeda untuk unit *ranged* (mencegah *hit-and-run* instan tanpa risiko).
-* **Raja Tidak Dapat Dieliminasi:** **Raja** tidak pernah dapat dibunuh atau dihapus dari papan (termasuk oleh *Sniper LoS*, *Nuclear Bomb 5×5*, *Godzilla Sweep*, maupun ranjau *Saboteur*). Setiap ancaman ke petak Raja memicu status **Check** (`inCheck`). Saat berada dalam `inCheck`, pemain **wajib** memilih aksi legal yang menghilangkan ancaman terhadap Raja (gerak Raja ke petak aman, *Teleporter Extraction* ke petak aman, memakan pengancam, atau memblokir jalur).
+* **Raja Tidak Dapat Dieliminasi:** **Raja** tidak pernah dapat dibunuh atau dihapus dari papan (termasuk oleh *Sniper LoS*, *Nuclear Bomb 5×5*, *Behemoth Sweep*, maupun ranjau *Saboteur*). Setiap ancaman ke petak Raja memicu status **Check** (`inCheck`). Saat berada dalam `inCheck`, pemain **wajib** memilih aksi legal yang menghilangkan ancaman terhadap Raja (gerak Raja ke petak aman, *Teleporter Extraction* ke petak aman, memakan pengancam, atau memblokir jalur).
 * **Checkmate, Stalemate & Resign:** Jika pemain dalam kondisi `inCheck` dan tidak memiliki satu pun aksi legal untuk keluar dari ancaman, pertandingan berakhir dengan **Checkmate** (`gameOver = true`, `winReason = 'CHECKMATE'`). Jika tidak dalam `inCheck` namun tanpa aksi legal, berakhir **Stalemate** (`DRAW`). Pemain aktif juga dapat memilih **Resign** kapan saja (`winReason = 'RESIGN'`, lawan menang).
 
 
@@ -39,7 +39,7 @@ Setiap pemain mengendalikan **48 bidak** di awal permainan (`96` bidak total di 
 
 ### Susunan Baku Baris Belakang (`A–X`)
 
-* **Sayap Kiri (`A–H`):** `A`: **Ninja** (`NJ`), `B`: **Teleporter** (`TP`), `C`: **Aegis** (`AE`), `D`: **Banker** (`BK`), `E`: **Sniper** (`SN`), `F`: **Nuclear Bomb** (`NK`), `G`: **Godzilla** (`EG`/`EGGS`), `H`: **Wizard** (`WZ`).
+* **Sayap Kiri (`A–H`):** `A`: **Ninja** (`NJ`), `B`: **Teleporter** (`TP`), `C`: **Aegis** (`AE`), `D`: **Banker** (`BK`), `E`: **Sniper** (`SN`), `F`: **Nuclear Bomb** (`NK`), `G`: **Behemoth** (`EG`/`EGGS`), `H`: **Wizard** (`WZ`).
 * **Tengah Klasik (`I–P`):** `I`: **Rook** (`R`), `J`: **Knight** (`N`), `K`: **Bishop** (`B`), `L`: **Queen** (`Q`), `M`: **King** (`K`), `N`: **Bishop** (`B`), `O`: **Knight** (`N`), `P`: **Rook** (`R`).
 * **Sayap Kanan (`Q–X`):** `Q`: **Lawyer / Pengacara** (`LW`), `R`: **Gambler** (`GM`), `S`: **Saboteur** (`SB`), `T`: **Mimic** (`MM`), `U`: **Banker** (`BK`), `V`: **Aegis** (`AE`), `W`: **Teleporter** (`TP`), `X`: **Ninja** (`NJ`).
 
@@ -51,7 +51,7 @@ Setiap pemain mengendalikan **48 bidak** di awal permainan (`96` bidak total di 
 4. **Ninja** — 2 bidak
 5. **Sniper** — 1 bidak
 6. **Nuclear Bomb** — 1 bidak
-7. **Godzilla** — 1 bidak
+7. **Behemoth** — 1 bidak
 8. **Wizard** — 1 bidak
 9. **Pengacara (`LAWYER`)** — 1 bidak
 10. **Gambler** — 1 bidak
@@ -66,7 +66,7 @@ Setiap pemain mengendalikan **48 bidak** di awal permainan (`96` bidak total di 
 
 * **Penyimpanan Terdesentralisasi:** Koin **tidak** disimpan di kas global pemain, melainkan melekat secara individual pada masing-masing unit **Banker** (`banker.coins`).
 * **Cara Memperoleh Koin:** Setiap kali **Banker** memakan bidak lawan (atau saat **Gambler** memenangkan taruhan menggunakan dana dari **Banker** tersebut), saldo koin ditambahkan ke unit **Banker** yang bersangkutan.
-* **Pembayaran Skill:** Untuk mengaktifkan skill yang membutuhkan biaya koin (**Wizard**, **Godzilla**, **Nuclear Bomb**, **Gambler**, **Saboteur**), pemain memilih satu unit **Banker** yang masih hidup dengan saldo mencukupi untuk mendanai aksi tersebut.
+* **Pembayaran Skill:** Untuk mengaktifkan skill yang membutuhkan biaya koin (**Wizard**, **Behemoth**, **Nuclear Bomb**, **Gambler**, **Saboteur**), pemain memilih satu unit **Banker** yang masih hidup dengan saldo mencukupi untuk mendanai aksi tersebut.
 * **Transfer Saat Gugur:** Jika sebuah unit **Banker** dimakan oleh **Pengacara (`LAWYER`)** lawan, seluruh saldo koin yang tersimpan di **Banker** tersebut disita: jika pemilik Pengacara memiliki **tepat 1 Banker** yang masih hidup, koin langsung otomatis ditransfer ke Banker tersebut; jika memiliki **2 Banker** yang masih hidup, pemain **memilih** apakah koin diarahkan ke **Banker 1** atau **Banker 2**; dan jika tidak ada Banker milik sendiri yang masih hidup, koin tetap hangus dari tangan lawan. Jika **Banker** mati oleh sebab lain (ledakan, ranjau, tembakan Sniper, atau dimakan bidak lain), koin di dalamnya hangus.
 * **Kalibrasi Nilai:** Seluruh angka nominal biaya dan hadiah koin disimpan dalam `balanceConfig.ts` agar dapat diubah secara *real-time* selama *playtest*.
 
@@ -92,8 +92,8 @@ Setiap pemain mengendalikan **48 bidak** di awal permainan (`96` bidak total di 
 
 * **Moveset & Attack:** Melangkah 1 petak ke 8 arah (ortogonal & diagonal) dan memakan bidak lawan pada petak tujuan tersebut.
 * **Power Pasif (*Absolute Barrier*):**
-* Selama **Raja** pemilik masih hidup dan berada di jangkauan perlindungan/papan sesuai aturan aktivasi, **Aegis** bertindak sebagai perisai mutlak terhadap efek pemusnah area/garis (**Nuclear Bomb**, sapuan **Godzilla**, dan ranjau **Saboteur**).
-* **Sifat Dua Arah (*Double-Edged Shield*):** **Aegis** (baik milik sendiri maupun milik lawan) memblokir dan me-*nullify* sapuan garis **Godzilla** maupun gelombang ledakan di jalurnya. Lawan dapat memanfaatkan posisi **Aegis** milikmu sebagai tameng berlindung.
+* Selama **Raja** pemilik masih hidup dan berada di jangkauan perlindungan/papan sesuai aturan aktivasi, **Aegis** bertindak sebagai perisai mutlak terhadap efek pemusnah area/garis (**Nuclear Bomb**, sapuan **Behemoth**, dan ranjau **Saboteur**).
+* **Sifat Dua Arah (*Double-Edged Shield*):** **Aegis** (baik milik sendiri maupun milik lawan) memblokir dan me-*nullify* sapuan garis **Behemoth** maupun gelombang ledakan di jalurnya. Lawan dapat memanfaatkan posisi **Aegis** milikmu sebagai tameng berlindung.
 
 
 
@@ -157,23 +157,23 @@ Setiap pemain mengendalikan **48 bidak** di awal permainan (`96` bidak total di 
 * **Power Aktif (*5×5 Detonation*):**
 * Menghabiskan 1 *turn* dan sejumlah koin **Banker** (kalibrasi awal: **4.000 koin**) untuk meledakkan diri di tempat.
 * **Efek Ledakan:** Menghancurkan **seluruh bidak** (kawan, lawan, maupun **Nuclear Bomb** itu sendiri) dalam area **5 × 5 petak** yang berpusat di titik ledakan—**KECUALI**:
-1. **Godzilla** (kebal total terhadap ledakan nuklir dan justru memicu perubahan fasenya).
+1. **Behemoth** (kebal total terhadap ledakan nuklir dan justru memicu perubahan fasenya).
 2. Bidak yang terlindungi langsung oleh **Aegis** aktif.
 
 
 
 
 
-#### 9. Godzilla (1 Bidak per Pemain)
+#### 9. Behemoth (1 Bidak per Pemain)
 
 * **Fase 1 — *Eggs* (Status Awal):**
 * Bergerak **1 petak** ke 8 arah, **tidak dapat memakan** bidak apa pun, dan kebal terhadap ledakan **Nuclear Bomb**.
-* **Pemicu Evolusi:** Ketika **Godzilla** terkena area ledakan **Nuclear Bomb** (milik sendiri maupun lawan), ia langsung berevolusi menjadi Fase 2 (*Awakened*).
+* **Pemicu Evolusi:** Ketika **Behemoth** terkena area ledakan **Nuclear Bomb** (milik sendiri maupun lawan), ia langsung berevolusi menjadi Fase 2 (*Awakened*).
 
 
 * **Fase 2 — *Awakened*:**
 * Bergerak **1 hingga 2 petak** ke 8 arah dan dapat memakan bidak lawan di petak tujuan.
-* **Power Aktif (*Atomic Line Sweep*):** Menghabiskan 1 *turn* dan membayar **5.000 koin** dari **Banker** untuk menembakkan sapuan energi lurus ke **1 arah pilihan pemain** (**atas, bawah, kiri, atau kanan** dari posisi Godzilla).
+* **Power Aktif (*Atomic Line Sweep*):** Menghabiskan 1 *turn* dan membayar **5.000 koin** dari **Banker** untuk menembakkan sapuan energi lurus ke **1 arah pilihan pemain** (**atas, bawah, kiri, atau kanan** dari posisi Behemoth).
 * **Dampak Sapuan:** Bersifat tanpa pandang bulu di sepanjang 1 arah yang dipilih—**seluruh bidak** (milik lawan maupun milik sendiri) di jalur sapuan tersebut terbakar dan mati, **kecuali** jika jalur mengenai/terhalang **Aegis** (baik **Aegis** milik sendiri maupun milik lawan) yang men-nullify/menghentikan sapuan dan melindungi unit di bawah auranya.
 
 
@@ -244,7 +244,7 @@ export type PlayerId = 'P1' | 'P2';
 export type PieceType =
   | 'KING' | 'QUEEN' | 'ROOK' | 'BISHOP' | 'KNIGHT' | 'PAWN'
   | 'BANKER' | 'AEGIS' | 'TELEPORTER' | 'NINJA' | 'SNIPER'
-  | 'NUKE' | 'GODZILLA' | 'WIZARD' | 'LAWYER'
+  | 'NUKE' | 'BEHEMOTH' | 'WIZARD' | 'LAWYER'
   | 'GAMBLER' | 'SABOTEUR' | 'MIMIC';
 
 export interface Coord {
@@ -259,7 +259,7 @@ export interface Piece {
   pos: Coord;
   kills: number;
   coins?: number;               // Khusus BANKER
-  godzillaPhase?: 'EGGS' | 'AWAKENED'; // Khusus GODZILLA
+  behemothPhase?: 'EGGS' | 'AWAKENED'; // Khusus BEHEMOTH
   mimicMoveset?: PieceType;     // Khusus MIMIC (default: 'MIMIC')
   statusEffects: ('EXHAUSTED' | 'SHOCKED')[];
 }
@@ -277,10 +277,10 @@ export interface HiddenMine {
 
 Setiap aksi dicatat ke dalam `MoveLogEntry[]` beserta skor delta posisi & ekonomi (`evalDelta`):
 
-* **`BRILLIANT` (`!!`):** Aksi berisiko tinggi atau menentukan kemenangan (*Checkmate*, *Gambler* menang taruhan besar, *Sniper* tembak celah sempit, *Mimic* menelan unit mobilitas tinggi, atau *Aegis* memblokir sapuan *Godzilla*) yang membalikkan selisih nilai papan & koin secara signifikan.
-* **`BEST` / `GOOD` (`!` / `✓`):** Langkah optimal yang mengamankan **Banker**, memperluas kontrol area, memenangkan pertukaran bidak, atau mengeksekusi **Nuclear Bomb** untuk membangkitkan **Godzilla** ketika *playfield* sudah siap (kas Banker cukup untuk *Sweep*, jalur sapuan terbuka, dan Raja/unit kunci aman).
-* **`INACCURACY` (`?!`):** Langkah pasif yang membuang tempo/koin tanpa dampak strategis jelas, atau detonasi **Nuclear Bomb** tanpa korban lawan yang membangkitkan **Godzilla** (`EGGS` → `AWAKENED`) terlalu dini (*early game*) tanpa mengorbankan unit penting kawan serta menjaga keamanan Raja/Banker.
-* **`MISTAKE` (`?`):** Menempatkan unit penting di garis *Line of Sight* **Sniper** / jangkauan sergap **Ninja**, atau membangkitkan **Godzilla** dengan **Nuclear Bomb** tanpa dukungan *playfield* (mengorbankan unit kunci kawan atau meninggalkan **Banker**/jalur tidak siap).
+* **`BRILLIANT` (`!!`):** Aksi berisiko tinggi atau menentukan kemenangan (*Checkmate*, *Gambler* menang taruhan besar, *Sniper* tembak celah sempit, *Mimic* menelan unit mobilitas tinggi, atau *Aegis* memblokir sapuan *Behemoth*) yang membalikkan selisih nilai papan & koin secara signifikan.
+* **`BEST` / `GOOD` (`!` / `✓`):** Langkah optimal yang mengamankan **Banker**, memperluas kontrol area, memenangkan pertukaran bidak, atau mengeksekusi **Nuclear Bomb** untuk membangkitkan **Behemoth** ketika *playfield* sudah siap (kas Banker cukup untuk *Sweep*, jalur sapuan terbuka, dan Raja/unit kunci aman).
+* **`INACCURACY` (`?!`):** Langkah pasif yang membuang tempo/koin tanpa dampak strategis jelas, atau detonasi **Nuclear Bomb** tanpa korban lawan yang membangkitkan **Behemoth** (`EGGS` → `AWAKENED`) terlalu dini (*early game*) tanpa mengorbankan unit penting kawan serta menjaga keamanan Raja/Banker.
+* **`MISTAKE` (`?`):** Menempatkan unit penting di garis *Line of Sight* **Sniper** / jangkauan sergap **Ninja**, atau membangkitkan **Behemoth** dengan **Nuclear Bomb** tanpa dukungan *playfield* (mengorbankan unit kunci kawan atau meninggalkan **Banker**/jalur tidak siap).
 * **`BLUNDER` (`??`):** Menginjak ranjau **Saboteur** sendiri, membiarkan **Banker** disita **Pengacara**, gagal taruhan *All-In* **Gambler** hingga *exhausted*, membiarkan Raja dalam ancaman berat, atau membakar **Nuclear Bomb** yang mengorbankan unit kunci sekaligus meninggalkan **Banker**/Raja kritis.
 * **Time-Travel Replay:** Mengklik entri mana pun di *Move Log* memuat ulang *snapshot state* pada *turn* tersebut untuk inspeksi (termasuk status `inCheck`, `gameOver`, dan `winReason`).
 
@@ -295,8 +295,8 @@ Panel kontrol samping (*collapsible*) khusus selama masa *playtest*:
 
 
 2. **Economy & State Injector:**
-* Input langsung untuk menambah/mengurangi koin pada unit **Banker** mana pun (mempercepat uji coba *Wizard* 2.500 koin & *Godzilla* 5.000 koin).
-* Toggle manual fase **Godzilla** (`EGGS` ↔ `AWAKENED`), jumlah *kill* **Wizard**, dan status *moveset* **Mimic**.
+* Input langsung untuk menambah/mengurangi koin pada unit **Banker** mana pun (mempercepat uji coba *Wizard* 2.500 koin & *Behemoth* 5.000 koin).
+* Toggle manual fase **Behemoth** (`EGGS` ↔ `AWAKENED`), jumlah *kill* **Wizard**, dan status *moveset* **Mimic**.
 
 
 3. **Sandbox Manipulation:**
@@ -312,8 +312,8 @@ Panel kontrol samping (*collapsible*) khusus selama masa *playtest*:
 | --- | --- | --- |
 | **Koin per *Kill* Banker** | `500 koin` | Dapat diskalakan berdasarkan kelas bidak yang dimakan |
 | **Biaya *Necromancy* Wizard** | `2.500 koin` + min. `5 kills` | Dilarang membangkitkan *Raja* & *Menteri* |
-| **Biaya Detonasi *Nuclear Bomb*** | `4.000 koin` | Ledakan area `5 × 5`, memicu *Godzilla Awakened* |
-| **Biaya Sapuan *Godzilla Awakened*** | `5.000 koin` | 1 arah pilihan pemain (atas/bawah/kiri/kanan), terhenti oleh *Aegis* dua arah |
+| **Biaya Detonasi *Nuclear Bomb*** | `4.000 koin` | Ledakan area `5 × 5`, memicu *Behemoth Awakened* |
+| **Biaya Sapuan *Behemoth Awakened*** | `5.000 koin` | 1 arah pilihan pemain (atas/bawah/kiri/kanan), terhenti oleh *Aegis* dua arah |
 | **Taruhan *Gambler* (*Dash* / *All-In*)** | `1.000` / `2.000 koin` | Dash: modal kembali + `1.500` bonus; All-In: `2.000` modal + `2.000` profit = `4.000` koin; gagal = hangus + *Exhausted* |
 | **Biaya Ranjau *Saboteur*** | `800 koin` | Maksimal `3` ranjau aktif per pemain di papan |
 

@@ -5,11 +5,11 @@ This document tracks resolved clarifications from the CheckMad specification upd
 ---
 
 ## 1. Initial Roster & Wing Slot Ordering (`48` Pieces per Player / `96` Total)
-- **Authoritative Rule:** Each player starts with **48 pieces** (`96` total) across all `24` columns `A–X`, using **18** `PieceType` values (`KING`, `QUEEN`, `ROOK`, `BISHOP`, `KNIGHT`, `PAWN`, `BANKER`, `AEGIS`, `TELEPORTER`, `NINJA`, `SNIPER`, `NUKE`, `GODZILLA`, `WIZARD`, `LAWYER`, `GAMBLER`, `SABOTEUR`, `MIMIC`).
+- **Authoritative Rule:** Each player starts with **48 pieces** (`96` total) across all `24` columns `A–X`, using **18** `PieceType` values (`KING`, `QUEEN`, `ROOK`, `BISHOP`, `KNIGHT`, `PAWN`, `BANKER`, `AEGIS`, `TELEPORTER`, `NINJA`, `SNIPER`, `NUKE`, `BEHEMOTH`, `WIZARD`, `LAWYER`, `GAMBLER`, `SABOTEUR`, `MIMIC`).
 - **Layout:**
   - Front rank (`row 2` for P1, `row 23` for P2): **24 Pawns** across `A–X`.
   - Back rank (`row 1` for P1, `row 24` for P2):
-    - Left Wing (`A–H`): `NINJA, TELEPORTER, AEGIS, BANKER, SNIPER, NUKE, GODZILLA, WIZARD`
+    - Left Wing (`A–H`): `NINJA, TELEPORTER, AEGIS, BANKER, SNIPER, NUKE, BEHEMOTH, WIZARD`
     - Classical Center (`I–P`): `ROOK, KNIGHT, BISHOP, QUEEN, KING, BISHOP, KNIGHT, ROOK`
     - Right Wing (`Q–X`): `LAWYER, GAMBLER, SABOTEUR, MIMIC, BANKER, AEGIS, TELEPORTER, NINJA`
 - **Controlling Configuration:** `src/config/boardPreset.ts` (`WING_LEFT_ORDER`, `CLASSICAL_BACK_ORDER`, `WING_RIGHT_ORDER`).
@@ -57,9 +57,9 @@ This document tracks resolved clarifications from the CheckMad specification upd
 - **Remaining Ambiguity:** Exact protection radius around an active Aegis unit (whose owner's King is alive).
 - **Provisional Decision:**
   - Active Aegis protects itself and all squares within Chebyshev distance `<= aegisProtectionRadius` (default `1`, 3×3 aura).
-  - Godzilla's **Atomic Line Sweep** sweeps outward in **1 player-chosen cardinal direction** (`UP`, `DOWN`, `LEFT`, or `RIGHT` from Godzilla) and stops immediately upon encountering any active Aegis (allied or enemy), leaving that Aegis and everything beyond it unharmed; pieces inside an active Aegis aura also survive.
+  - Behemoth's **Atomic Line Sweep** sweeps outward in **1 player-chosen cardinal direction** (`UP`, `DOWN`, `LEFT`, or `RIGHT` from Behemoth) and stops immediately upon encountering any active Aegis (allied or enemy), leaving that Aegis and everything beyond it unharmed; pieces inside an active Aegis aura also survive.
   - Stepping on a Saboteur mine inside an active Aegis aura neutralizes the mine harmlessly without killing or pushing/shocking the unit.
-- **Controlling Configuration & Function:** `src/config/balanceConfig.ts` (`aegisProtectionRadius: 1`), `src/engine/rules.ts` (`isSquareProtectedByAegis`, `getGodzillaSweepAffectedSquares`).
+- **Controlling Configuration & Function:** `src/config/balanceConfig.ts` (`aegisProtectionRadius: 1`), `src/engine/rules.ts` (`isSquareProtectedByAegis`, `getBehemothSweepAffectedSquares`).
 
 ---
 
@@ -77,5 +77,5 @@ This document tracks resolved clarifications from the CheckMad specification upd
   - **Strict Check Resolution:** When `inCheck`, `getLegalActions` filters all movement and special abilities so only actions leaving `isKingInCheck(after, player) === false` are allowed.
   - **End Conditions:** Zero legal actions while `inCheck` triggers `CHECKMATE` (`gameOver = true`, `winReason = 'CHECKMATE'`); zero legal actions while not in Check triggers `STALEMATE` (`DRAW`); active players may also `RESIGN` (`winReason = 'RESIGN'`).
   - **Castling & En Passant:** Omitted in the initial prototype.
-  - **Wizard Revival & Mine Credits:** Wizard revival restores non-Holy allied pieces with `kills: 0`, `coins: 0`, `statusEffects: []`, `godzillaPhase: 'EGGS'`, and `mimicMoveset: 'MIMIC'`. Enemy mine kills credit `+1` kill to the mine owner's living `SABOTEUR`.
+  - **Wizard Revival & Mine Credits:** Wizard revival restores non-Holy allied pieces with `kills: 0`, `coins: 0`, `statusEffects: []`, `behemothPhase: 'EGGS'`, and `mimicMoveset: 'MIMIC'`. Enemy mine kills credit `+1` kill to the mine owner's living `SABOTEUR`.
 - **Controlling Functions:** `src/engine/rules.ts` (`isKingInCheck`, `getLegalActions`, `hasAnyLegalAction`), `src/engine/engine.ts` (`evaluateEndOrCheckState`, `dispatchAction`).

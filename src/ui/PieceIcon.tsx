@@ -14,8 +14,8 @@ export const PieceIcon: React.FC<PieceIconProps> = ({ piece, size = 28 }) => {
   const stroke = isP1 ? '#bae6fd' : '#fecdd3';
   const label = PIECE_LABELS[piece.type].short;
 
-  const isEgg = piece.type === 'GODZILLA' && piece.godzillaPhase === 'EGGS';
-  const isAwakened = piece.type === 'GODZILLA' && piece.godzillaPhase === 'AWAKENED';
+  const isEgg = piece.type === 'BEHEMOTH' && piece.behemothPhase === 'EGGS';
+  const isAwakened = piece.type === 'BEHEMOTH' && piece.behemothPhase === 'AWAKENED';
   const isMimicCopied =
     piece.type === 'MIMIC' && piece.mimicMoveset && piece.mimicMoveset !== 'MIMIC';
 

@@ -16,10 +16,10 @@ src/
 │   ├── economy.ts            # Decentralized Banker wallets, Gambler 2000+2000=4000 payout helper, transaction ledger
 │   ├── validation.ts         # Centralized snapshot invariant checks (bounds, no overlaps, max mines, non-negative coins)
 │   ├── engine.ts             # Atomic transitions, isCheckmate/Stalemate/Resign, validated rescue actions, Lawyer 0/1/2 Banker seizure, Undo/Redo, Replay
-│   └── analyzer.ts           # Deterministic tactical move evaluator (Checkmate, Resign, Nuke->Godzilla playfield readiness, all 6 tiers + DEBUG)
+│   └── analyzer.ts           # Deterministic tactical move evaluator (Checkmate, Resign, Nuke->Behemoth playfield readiness, all 6 tiers + DEBUG)
 └── ui/
-    ├── Board24x24.tsx        # Interactive 24×24 board, zoom/pan, targeting overlays, 6 debug overlays, Nuke & Godzilla Combat VFX
-    ├── PieceIcon.tsx         # Distinct piece emblems, Godzilla EGGS/AWAKENED badge, Mimic copied moveset badge, status badges
+    ├── Board24x24.tsx        # Interactive 24×24 board, zoom/pan, targeting overlays, 6 debug overlays, Nuke & Behemoth Combat VFX
+    ├── PieceIcon.tsx         # Distinct piece emblems, Behemoth EGGS/AWAKENED badge, Mimic copied moveset badge, status badges
     ├── PlayerPanel.tsx       # Turn info, Banker wallet selector, Lawyer seizure target picker, Pawn promotion picker, abilities
     ├── DebugPanel.tsx        # Overlays, spawn/teleport/remove/flip owner, coin/kill/phase/moveset/status injectors, Undo/Redo/JSON
     └── MoveLogPanel.tsx      # Move analyzer cards + non-mutating Time-Travel Replay navigation

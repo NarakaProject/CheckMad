@@ -16,13 +16,13 @@ import {
   recordBurnTransaction,
 } from './economy';
 import {
-  canGodzillaSweepResolveCheck,
+  canBehemothSweepResolveCheck,
   canNukeResolveCheck,
   canUseTeleporterExtraction,
   canWizardRevive,
   getGamblerAllInTargets,
   getGamblerWagerDashTargets,
-  getGodzillaSweepAffectedSquares,
+  getBehemothSweepAffectedSquares,
   getLegalActions,
   getLegalMoves,
   getNuclearBlastAffectedSquares,
@@ -169,7 +169,7 @@ function buildActionSummary(
       return `${name} ✦ Revive@${coordToAlgebraic(action.target)}`;
     case 'NUKE_DETONATE':
       return `${name} ☢ Detonate`;
-    case 'GODZILLA_SWEEP':
+    case 'BEHEMOTH_SWEEP':
       return `${name} ⚡ Sweep ${action.direction}`;
     case 'GAMBLER_WAGER_DASH':
       return `${name} 🎲 Dash → ${coordToAlgebraic(action.to)}`;
@@ -912,7 +912,7 @@ function executeActionCore(
         statusDurations: {},
       };
       if (revived.type === 'BANKER') revived.coins = 0;
-      if (revived.type === 'GODZILLA') revived.godzillaPhase = 'EGGS';
+      if (revived.type === 'BEHEMOTH') revived.behemothPhase = 'EGGS';
       if (revived.type === 'MIMIC') revived.mimicMoveset = 'MIMIC';
 
       snap.pieces.push(revived);
@@ -983,16 +983,16 @@ function executeActionCore(
           continue;
         }
 
-        if (target.type === 'GODZILLA') {
+        if (target.type === 'BEHEMOTH') {
           const gz = snap.pieces.find((p) => p.id === target.id);
           if (gz) {
-            if (gz.godzillaPhase !== 'AWAKENED') {
-              gz.godzillaPhase = 'AWAKENED';
+            if (gz.behemothPhase !== 'AWAKENED') {
+              gz.behemothPhase = 'AWAKENED';
               events.push(
-                `${gz.owner} GODZILLA survived Nuclear blast and evolved to AWAKENED!`
+                `${gz.owner} BEHEMOTH survived Nuclear blast and evolved to AWAKENED!`
               );
             } else {
-              events.push(`${gz.owner} GODZILLA (AWAKENED) is immune to Nuclear blast.`);
+              events.push(`${gz.owner} BEHEMOTH (AWAKENED) is immune to Nuclear blast.`);
             }
           }
           continue;
@@ -1013,23 +1013,23 @@ function executeActionCore(
       return finalizeTurn(state, snap, action, false, notation, events, config, options);
     }
 
-    case 'GODZILLA_SWEEP': {
-      if (piece.type !== 'GODZILLA') {
-        return { ok: false, state, error: 'Only GODZILLA can use Atomic Line Sweep.', events: [] };
+    case 'BEHEMOTH_SWEEP': {
+      if (piece.type !== 'BEHEMOTH') {
+        return { ok: false, state, error: 'Only BEHEMOTH can use Atomic Line Sweep.', events: [] };
       }
-      if (piece.godzillaPhase !== 'AWAKENED') {
+      if (piece.behemothPhase !== 'AWAKENED') {
         return {
           ok: false,
           state,
-          error: 'GODZILLA must be in AWAKENED phase to use Atomic Line Sweep.',
+          error: 'BEHEMOTH must be in AWAKENED phase to use Atomic Line Sweep.',
           events: [],
         };
       }
-      if (!canGodzillaSweepResolveCheck(piece, action.direction, snap.pieces, config)) {
+      if (!canBehemothSweepResolveCheck(piece, action.direction, snap.pieces, config)) {
         return {
           ok: false,
           state,
-          error: 'King is in Check; Godzilla sweep in this direction does not resolve the threat to your King.',
+          error: 'King is in Check; Behemoth sweep in this direction does not resolve the threat to your King.',
           events: [],
         };
       }
@@ -1043,17 +1043,17 @@ function executeActionCore(
           player: state.currentPlayer,
           bankerId: action.bankerId,
           type: 'SKILL_PAYMENT',
-          delta: -config.godzillaSweepCost,
-          reason: `Godzilla Atomic Line Sweep (${action.direction})`,
+          delta: -config.behemothSweepCost,
+          reason: `Behemoth Atomic Line Sweep (${action.direction})`,
         }
       );
       if (!pay.ok) {
         return { ok: false, state, error: pay.error, events: [] };
       }
 
-      const sweep = getGodzillaSweepAffectedSquares(piece, action.direction, snap.pieces, config);
+      const sweep = getBehemothSweepAffectedSquares(piece, action.direction, snap.pieces, config);
       events.push(
-        `GODZILLA Atomic Line Sweep ${action.direction} from ${coordToAlgebraic(piece.pos)} (-${config.godzillaSweepCost} coins)!`
+        `BEHEMOTH Atomic Line Sweep ${action.direction} from ${coordToAlgebraic(piece.pos)} (-${config.behemothSweepCost} coins)!`
       );
 
       for (const aegis of sweep.blockedByAegis) {
@@ -1069,10 +1069,10 @@ function executeActionCore(
       }
 
       for (const victim of sweep.killedPieces) {
-        eliminatePiece(snap, victim.id, piece, events, 'Godzilla Atomic Line Sweep', config);
+        eliminatePiece(snap, victim.id, piece, events, 'Behemoth Atomic Line Sweep', config);
       }
 
-      const notation = `GODZILLA ⚡ SWEEP(${action.direction})`;
+      const notation = `BEHEMOTH ⚡ SWEEP(${action.direction})`;
       return finalizeTurn(state, snap, action, false, notation, events, config, options);
     }
 
@@ -1319,7 +1319,7 @@ export function dispatchDebugAction(
         hasMoved: false,
       };
       if (action.pieceType === 'BANKER') spawned.coins = Math.max(0, action.coins ?? 0);
-      if (action.pieceType === 'GODZILLA') spawned.godzillaPhase = 'EGGS';
+      if (action.pieceType === 'BEHEMOTH') spawned.behemothPhase = 'EGGS';
       if (action.pieceType === 'MIMIC') spawned.mimicMoveset = 'MIMIC';
 
       snap.pieces.push(spawned);
@@ -1458,15 +1458,15 @@ export function dispatchDebugAction(
       break;
     }
 
-    case 'DEBUG_TOGGLE_GODZILLA_PHASE': {
+    case 'DEBUG_TOGGLE_BEHEMOTH_PHASE': {
       const piece = snap.pieces.find((p) => p.id === action.pieceId);
-      if (!piece || piece.type !== 'GODZILLA') {
-        return { ok: false, state, error: `Godzilla ${action.pieceId} not found.`, events: [] };
+      if (!piece || piece.type !== 'BEHEMOTH') {
+        return { ok: false, state, error: `Behemoth ${action.pieceId} not found.`, events: [] };
       }
-      piece.godzillaPhase =
-        action.phase ?? (piece.godzillaPhase === 'AWAKENED' ? 'EGGS' : 'AWAKENED');
-      events.push(`[DEBUG] Set ${piece.id} phase to ${piece.godzillaPhase}.`);
-      notation = `DBG GODZILLA=${piece.godzillaPhase}`;
+      piece.behemothPhase =
+        action.phase ?? (piece.behemothPhase === 'AWAKENED' ? 'EGGS' : 'AWAKENED');
+      events.push(`[DEBUG] Set ${piece.id} phase to ${piece.behemothPhase}.`);
+      notation = `DBG BEHEMOTH=${piece.behemothPhase}`;
       break;
     }
 

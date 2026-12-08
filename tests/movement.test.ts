@@ -29,7 +29,7 @@ function p(
     kills: 0,
     statusEffects: [],
     coins: type === 'BANKER' ? 0 : undefined,
-    godzillaPhase: type === 'GODZILLA' ? 'EGGS' : undefined,
+    behemothPhase: type === 'BEHEMOTH' ? 'EGGS' : undefined,
     mimicMoveset: type === 'MIMIC' ? 'MIMIC' : undefined,
     ...extra,
   };
@@ -96,8 +96,8 @@ describe('Movement & Capture Rules (All 18 Types)', () => {
     expect(sameCoord(capRes.state.pieces.find((x) => x.id === 's1')!.pos, algebraicToCoord('M14')!)).toBe(true);
   });
 
-  it('validates Godzilla EGGS vs AWAKENED movement and capture', () => {
-    const gzEggs = p('g1', 'P1', 'GODZILLA', 'G10', { godzillaPhase: 'EGGS' });
+  it('validates Behemoth EGGS vs AWAKENED movement and capture', () => {
+    const gzEggs = p('g1', 'P1', 'BEHEMOTH', 'G10', { behemothPhase: 'EGGS' });
     const enemyAdj = p('e1', 'P2', 'PAWN', 'G11');
     const k1 = p('k1', 'P1', 'KING', 'M1');
     const k2 = p('k2', 'P2', 'KING', 'M24');
@@ -107,7 +107,7 @@ describe('Movement & Capture Rules (All 18 Types)', () => {
     expect(movesEggs.some((m) => sameCoord(m.coord, algebraicToCoord('G11')!))).toBe(false); // cannot capture in EGGS
     expect(movesEggs.length).toBe(7); // 8 adjacent minus occupied G11
 
-    const gzAwake = p('g1', 'P1', 'GODZILLA', 'G10', { godzillaPhase: 'AWAKENED' });
+    const gzAwake = p('g1', 'P1', 'BEHEMOTH', 'G10', { behemothPhase: 'AWAKENED' });
     const state2 = makeCustomState([gzAwake, enemyAdj, k1, k2]);
     const movesAwake = getLegalMoves(gzAwake, state2.pieces);
     expect(movesAwake.some((m) => sameCoord(m.coord, algebraicToCoord('G11')!) && m.isCapture)).toBe(true);

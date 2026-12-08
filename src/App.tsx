@@ -13,8 +13,8 @@ import {
   undoMove,
 } from './engine/engine';
 import {
-  getGodzillaSweepAffectedSquares,
-  getGodzillaSweepDirectionFromTarget,
+  getBehemothSweepAffectedSquares,
+  getBehemothSweepDirectionFromTarget,
   getLegalMoves,
   getNuclearBlastAffectedSquares,
   isKingInCheck,
@@ -157,7 +157,7 @@ export const App: React.FC = () => {
             coord: sq,
             label: `${beforePiece.owner} ${PIECE_LABELS[beforePiece.type].name}`,
           });
-        } else if (beforePiece.type === 'GODZILLA') {
+        } else if (beforePiece.type === 'BEHEMOTH') {
           awakenedCoords.push(sq);
         } else if (isSquareProtectedByAegis(prevPieces, sq, config)) {
           savedCoords.push({
@@ -177,8 +177,8 @@ export const App: React.FC = () => {
         savedCoords,
         awakenedCoords,
       });
-    } else if (actingPiece && action.type === 'GODZILLA_SWEEP') {
-      const sweep = getGodzillaSweepAffectedSquares(
+    } else if (actingPiece && action.type === 'BEHEMOTH_SWEEP') {
+      const sweep = getBehemothSweepAffectedSquares(
         actingPiece,
         action.direction,
         prevPieces,
@@ -186,7 +186,7 @@ export const App: React.FC = () => {
       );
       triggerCombatVfx({
         id: Date.now(),
-        kind: 'GODZILLA_SWEEP',
+        kind: 'BEHEMOTH_SWEEP',
         origin: actingPiece.pos,
         affectedCoords: sweep.affectedCoords,
         burnedCoords: sweep.killedPieces.map((p) => ({
@@ -292,10 +292,10 @@ export const App: React.FC = () => {
       return;
     }
 
-    if (targetingMode.kind === 'GODZILLA_SWEEP') {
-      const godzilla = activeSnapshot.pieces.find((p) => p.id === targetingMode.pieceId);
-      const direction = godzilla
-        ? getGodzillaSweepDirectionFromTarget(godzilla.pos, coord)
+    if (targetingMode.kind === 'BEHEMOTH_SWEEP') {
+      const behemoth = activeSnapshot.pieces.find((p) => p.id === targetingMode.pieceId);
+      const direction = behemoth
+        ? getBehemothSweepDirectionFromTarget(behemoth.pos, coord)
         : null;
       if (
         direction &&
@@ -303,7 +303,7 @@ export const App: React.FC = () => {
         targetingMode.targetCoords.some((c) => sameCoord(c, coord))
       ) {
         handleExecuteAction({
-          type: 'GODZILLA_SWEEP',
+          type: 'BEHEMOTH_SWEEP',
           pieceId: targetingMode.pieceId,
           direction,
           bankerId: activeBanker.id,

@@ -3,9 +3,9 @@ import { PieceType } from '../engine/types';
 export interface AnalyzerConfig {
   earlyGameMaxTurn: number;
   keyAllyValueThreshold: number;
-  godzillaAwakenBonus: number;
-  godzillaPlayfieldReadyMinCoins: number;
-  godzillaOpenSweepMinSteps: number;
+  behemothAwakenBonus: number;
+  behemothPlayfieldReadyMinCoins: number;
+  behemothOpenSweepMinSteps: number;
 }
 
 export interface BalanceConfig {
@@ -14,7 +14,7 @@ export interface BalanceConfig {
   wizardMinKills: number;
   nuclearBombCost: number;
   nuclearBlastRadius: number; // Chebyshev radius 2 => 5x5
-  godzillaSweepCost: number;
+  behemothSweepCost: number;
   gamblerDashCost: number;
   gamblerDashBonus: number;
   gamblerDashMaxRange: number;
@@ -39,7 +39,7 @@ export const DEFAULT_BALANCE_CONFIG: BalanceConfig = {
   wizardMinKills: 5,
   nuclearBombCost: 4000,
   nuclearBlastRadius: 2,
-  godzillaSweepCost: 5000,
+  behemothSweepCost: 5000,
   gamblerDashCost: 1000,
   gamblerDashBonus: 1500,
   gamblerDashMaxRange: 6,
@@ -58,9 +58,9 @@ export const DEFAULT_BALANCE_CONFIG: BalanceConfig = {
   analyzer: {
     earlyGameMaxTurn: 12,
     keyAllyValueThreshold: 300,
-    godzillaAwakenBonus: 450,
-    godzillaPlayfieldReadyMinCoins: 5000,
-    godzillaOpenSweepMinSteps: 5,
+    behemothAwakenBonus: 450,
+    behemothPlayfieldReadyMinCoins: 5000,
+    behemothOpenSweepMinSteps: 5,
   },
 };
 
@@ -77,7 +77,7 @@ export const PIECE_VALUES: Record<PieceType, number> = {
   NINJA: 520,
   SNIPER: 680,
   NUKE: 700,
-  GODZILLA: 850,
+  BEHEMOTH: 850,
   WIZARD: 620,
   LAWYER: 460,
   GAMBLER: 440,
@@ -98,7 +98,7 @@ export const PIECE_LABELS: Record<PieceType, { name: string; short: string; role
   NINJA: { name: 'Ninja', short: 'NJ', role: '8-Range Diagonal Jumper' },
   SNIPER: { name: 'Sniper', short: 'SN', role: '4×(3×3) Zones & 9-Range LoS' },
   NUKE: { name: 'Nuclear Bomb', short: 'NK', role: '5×5 Area Detonation' },
-  GODZILLA: { name: 'Godzilla', short: 'GZ', role: 'Evolving Kaiju & Line Sweep' },
+  BEHEMOTH: { name: 'Behemoth', short: 'BH', role: 'Evolving Kaiju & Line Sweep' },
   WIZARD: { name: 'Wizard', short: 'WZ', role: '5-Kill Necromancy Reviver' },
   LAWYER: { name: 'Lawyer', short: 'LW', role: 'Banker Asset Seizure' },
   GAMBLER: { name: 'Gambler', short: 'GM', role: 'Wager Dash & All-In Strike' },

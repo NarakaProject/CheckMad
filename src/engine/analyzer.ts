@@ -2,7 +2,7 @@ import { BalanceConfig, DEFAULT_BALANCE_CONFIG, PIECE_VALUES } from '../config/b
 import { opponentOf } from './coords';
 import { getTotalPlayerCoins } from './economy';
 import {
-  getGodzillaSweepAffectedSquares,
+  getBehemothSweepAffectedSquares,
   getSniperLoSRays,
   getThreatenedPieces,
   isKingInCheck,
@@ -10,7 +10,7 @@ import {
 import {
   DebugAction,
   GameSnapshot,
-  GodzillaSweepDirection,
+  BehemothSweepDirection,
   MoveAnalysis,
   MoveClassification,
   MoveLogEntry,
@@ -51,8 +51,8 @@ function evaluatePosition(
 
   for (const p of snapshot.pieces) {
     let val = PIECE_VALUES[p.type];
-    if (p.type === 'GODZILLA' && p.godzillaPhase === 'AWAKENED') {
-      val += config.analyzer.godzillaAwakenBonus;
+    if (p.type === 'BEHEMOTH' && p.behemothPhase === 'AWAKENED') {
+      val += config.analyzer.behemothAwakenBonus;
     }
     if (p.type === 'WIZARD' && p.kills >= config.wizardMinKills) {
       val += 200;
@@ -188,8 +188,8 @@ export function analyzeMove(
   const mimicUpgraded = events.some((e) => e.includes('Mimic copied'));
   const deliveredCheck = isKingInCheck(after.pieces, enemy, config);
   const kingLeftInCheck = isKingInCheck(after.pieces, player, config);
-  const evolvedAlliedGodzilla = events.some((e) =>
-    e.includes(`${player} GODZILLA survived Nuclear blast and evolved to AWAKENED`)
+  const evolvedAlliedBehemoth = events.some((e) =>
+    e.includes(`${player} BEHEMOTH survived Nuclear blast and evolved to AWAKENED`)
   );
 
   // Add playfield context note
@@ -214,12 +214,12 @@ export function analyzeMove(
     summary = `Stalemate: ${enemy} has no legal moves while not in Check.`;
   } else if (
     action.type === 'NUKE_DETONATE' &&
-    evolvedAlliedGodzilla &&
+    evolvedAlliedBehemoth &&
     killedEnemyPieces.length === 0
   ) {
-    // Dedicated context-aware evaluation for NUKE awakening GODZILLA with 0 enemy kills
-    const alliedGodzilla = after.pieces.find(
-      (p) => p.owner === player && p.type === 'GODZILLA'
+    // Dedicated context-aware evaluation for NUKE awakening BEHEMOTH with 0 enemy kills
+    const alliedBehemoth = after.pieces.find(
+      (p) => p.owner === player && p.type === 'BEHEMOTH'
     );
     const lostOtherAllies = lostOwnPieces.filter((p) => p.id !== action.pieceId);
     const keyAlliesLost = lostOtherAllies.filter(
@@ -233,10 +233,10 @@ export function analyzeMove(
 
     let maxOpenSteps = 0;
     let enemyTargetsInSweep = 0;
-    if (alliedGodzilla) {
-      for (const dir of ['UP', 'DOWN', 'LEFT', 'RIGHT'] as GodzillaSweepDirection[]) {
-        const sweep = getGodzillaSweepAffectedSquares(
-          alliedGodzilla,
+    if (alliedBehemoth) {
+      for (const dir of ['UP', 'DOWN', 'LEFT', 'RIGHT'] as BehemothSweepDirection[]) {
+        const sweep = getBehemothSweepAffectedSquares(
+          alliedBehemoth,
           dir,
           after.pieces,
           config
@@ -250,10 +250,10 @@ export function analyzeMove(
     }
 
     const sweepLaneOpen =
-      maxOpenSteps >= config.analyzer.godzillaOpenSweepMinSteps ||
+      maxOpenSteps >= config.analyzer.behemothOpenSweepMinSteps ||
       enemyTargetsInSweep >= 1;
     const hasSweepFunds =
-      coinsAfter >= config.analyzer.godzillaPlayfieldReadyMinCoins;
+      coinsAfter >= config.analyzer.behemothPlayfieldReadyMinCoins;
     const isEarlyGame = before.turnNumber <= config.analyzer.earlyGameMaxTurn;
     const playfieldReady =
       hasSweepFunds &&
@@ -263,7 +263,7 @@ export function analyzeMove(
       !bankerThreatened;
 
     heuristicNotes.push(
-      `Godzilla EGGS → AWAKENED (0 enemy kills). Playfield: reserve ${coinsAfter}/${config.godzillaSweepCost} c, max sweep reach ${maxOpenSteps} sq, key allies lost: ${keyAlliesLost.length}.`
+      `Behemoth EGGS → AWAKENED (0 enemy kills). Playfield: reserve ${coinsAfter}/${config.behemothSweepCost} c, max sweep reach ${maxOpenSteps} sq, key allies lost: ${keyAlliesLost.length}.`
     );
 
     if (
@@ -273,7 +273,7 @@ export function analyzeMove(
     ) {
       classification = 'BLUNDER';
       symbol = '??';
-      summary = `Blunder: Nuke awakened Godzilla with 0 enemy kills while losing key allies (${keyAlliesLost.map((a) => a.type).join(', ') || 'none'}) or exposing King/Banker (reserve: ${coinsAfter} c).`;
+      summary = `Blunder: Nuke awakened Behemoth with 0 enemy kills while losing key allies (${keyAlliesLost.map((a) => a.type).join(', ') || 'none'}) or exposing King/Banker (reserve: ${coinsAfter} c).`;
     } else if (
       lostKeyAlly ||
       bankerThreatened ||
@@ -281,15 +281,15 @@ export function analyzeMove(
     ) {
       classification = 'MISTAKE';
       symbol = '?';
-      summary = `Mistake: Nuke awakened Godzilla without adequate playfield support (reserve: ${coinsAfter} c, open reach: ${maxOpenSteps} sq, key allies lost: ${keyAlliesLost.length}).`;
+      summary = `Mistake: Nuke awakened Behemoth without adequate playfield support (reserve: ${coinsAfter} c, open reach: ${maxOpenSteps} sq, key allies lost: ${keyAlliesLost.length}).`;
     } else if (playfieldReady && !isEarlyGame) {
       classification = 'GOOD';
       symbol = '✓';
-      summary = `Good investment: Nuke awakened Godzilla with ready playfield (${coinsAfter} c for Sweep, ${maxOpenSteps}-sq open lane, King & Bankers safe).`;
+      summary = `Good investment: Nuke awakened Behemoth with ready playfield (${coinsAfter} c for Sweep, ${maxOpenSteps}-sq open lane, King & Bankers safe).`;
     } else {
       classification = 'INACCURACY';
       symbol = '?!';
-      summary = `Inaccuracy (${isEarlyGame ? 'early-game' : 'costly'} Nuke evolution): Godzilla awakened with 0 enemy kills; no key allies lost & King safe, ${hasSweepFunds ? 'limited immediate sweep targets' : `Banker reserve ${coinsAfter}/${config.godzillaSweepCost} c`}.`;
+      summary = `Inaccuracy (${isEarlyGame ? 'early-game' : 'costly'} Nuke evolution): Behemoth awakened with 0 enemy kills; no key allies lost & King safe, ${hasSweepFunds ? 'limited immediate sweep targets' : `Banker reserve ${coinsAfter}/${config.behemothSweepCost} c`}.`;
     }
   } else if (
     steppedOnOwnMine ||

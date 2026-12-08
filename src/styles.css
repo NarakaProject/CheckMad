@@ -465,7 +465,7 @@
     box-shadow: inset 0 0 0 1px rgba(6, 182, 212, 0.55);
   }
 
-  /* Lightweight Combat VFX for Nuclear Bomb 5x5 & Godzilla Sweep */
+  /* Lightweight Combat VFX for Nuclear Bomb 5x5 & Behemoth Sweep */
   @keyframes fxNukePulse {
     0% {
       background-color: rgba(251, 146, 60, 0.78);
@@ -533,7 +533,7 @@
     animation: fxNukePulse 2.1s ease-out forwards;
   }
 
-  .square.fx-godzilla-beam {
+  .square.fx-behemoth-beam {
     animation: fxBeamPulse 2.1s ease-out forwards;
   }
 
@@ -541,7 +541,7 @@
     animation: fxShieldFlash 2.1s ease-out forwards;
   }
 
-  .square.fx-godzilla-awaken {
+  .square.fx-behemoth-awaken {
     animation: fxAwakenFlash 2.1s ease-out forwards;
   }
 

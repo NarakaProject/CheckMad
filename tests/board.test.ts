@@ -60,7 +60,7 @@ describe('Board & Initial Roster', () => {
       expect(counts.get('NINJA')).toBe(2);
       expect(counts.get('SNIPER')).toBe(1);
       expect(counts.get('NUKE')).toBe(1);
-      expect(counts.get('GODZILLA')).toBe(1);
+      expect(counts.get('BEHEMOTH')).toBe(1);
       expect(counts.get('WIZARD')).toBe(1);
       expect(counts.get('LAWYER')).toBe(1);
       expect(counts.get('GAMBLER')).toBe(1);
@@ -91,7 +91,7 @@ describe('Board & Initial Roster', () => {
       .sort((a, b) => a.pos.col - b.pos.col)
       .map((p) => p.type);
     expect(p1BackSorted).toEqual([
-      'NINJA', 'TELEPORTER', 'AEGIS', 'BANKER', 'SNIPER', 'NUKE', 'GODZILLA', 'WIZARD',
+      'NINJA', 'TELEPORTER', 'AEGIS', 'BANKER', 'SNIPER', 'NUKE', 'BEHEMOTH', 'WIZARD',
       'ROOK', 'KNIGHT', 'BISHOP', 'QUEEN', 'KING', 'BISHOP', 'KNIGHT', 'ROOK',
       'LAWYER', 'GAMBLER', 'SABOTEUR', 'MIMIC', 'BANKER', 'AEGIS', 'TELEPORTER', 'NINJA',
     ]);
